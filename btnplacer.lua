@@ -47,6 +47,10 @@ local PRETTY = {
     ["_mw[2]"] = "Transfer: Cookpot",
     ["_mb"] = "Mount HP Badge",
     ["_aq"] = "Action Queue (fertilize)",
+    ["_tbm"] = "Telebrella Map",
+    ["_al[1]"] = "Align: Left",
+    ["_al[2]"] = "Align: Right",
+    ["_al[3]"] = "Align: Label",
     ["C.MW_cb"] = "One-Tap Console",
     ["C.ab"] = "Spellbook / Ability",
     ["C.ab1"] = "Wanda: Heal Watch",
@@ -63,9 +67,14 @@ local ALWAYS_INVIS = {
     ["C.MW_cb"] = true,
 }
 
+-- Buttons whose normal look is fully opaque (the placer assumes 50% alpha otherwise)
+local ORIG_TINT = {
+    ["_al[1]"] = { 1, 1, 1, 1 }, ["_al[2]"] = { 1, 1, 1, 1 }, ["_al[3]"] = { 1, 1, 1, 1 },
+}
+
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,
@@ -626,7 +635,7 @@ local function applyHighlight(self, item)
         if ALWAYS_INVIS[label] then
             h.origTint = { 1, 1, 1, 0.02 }
         else
-            h.origTint = { 1, 1, 1, 0.5 }
+            h.origTint = ORIG_TINT[label] or { 1, 1, 1, 0.5 }
         end
         safe(function() tt:SetTint(ORANGE[1], ORANGE[2], ORANGE[3], 1) end)
     end

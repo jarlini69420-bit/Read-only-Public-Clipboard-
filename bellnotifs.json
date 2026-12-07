@@ -258,5 +258,35 @@
     "id": "mxb6c7t11fos",
     "text": "Updated (27) Fig helper tweaked to have longer range and turn off toggle to actually turn off the updater so it doesn't eat frames in the bg",
     "ts": 1796521202821
+  },
+  {
+    "id": "mxcpjlnymjwh",
+    "text": "Moved Reset Entire Console History to (M10)",
+    "ts": 1796613926254
+  },
+  {
+    "id": "mxcpmr31xvib",
+    "text": "Removed and Replaced (11) Crockpot Repeat Cook. Read carefully, it requires 8. It will make a button next to the cook button. When filled, it will copy what you put and will cook it until you run out of ingredients or when you cancel.",
+    "ts": 1796614073245
+  },
+  {
+    "id": "mxcpt6xhd6n2",
+    "text": "Removed and Replaced (18) with Winona Telebrella Selection. Equip it, tap the button that shows up, tap which portal you want to go. Normal use is still preserved by tapping on the telebrella while equipped",
+    "ts": 1796614373717
+  },
+  {
+    "id": "mxcpuvudftd3",
+    "text": "Unrelated: my phone broke after 6(almost 7)yrs. aaa. Backups to the new commands (in the notifs below) luckily preserved hours before",
+    "ts": 1796614452661
+  },
+  {
+    "id": "mxcqoigt4btc",
+    "text": "Added SVG Filler drawings in the Clipboard for the empty gaps on wider screens, didn't want to fix it cause eh",
+    "ts": 1796615835006
+  },
+  {
+    "id": "mxdvpt0lvtmu",
+    "text": "Added (23) Alignment toggle to placer",
+    "ts": 1796684759589
   }
 ]

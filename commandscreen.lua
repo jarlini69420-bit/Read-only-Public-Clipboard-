@@ -632,10 +632,7 @@ local MAIN = { on = "Disable", off = "Enable", none = "Install" }
 local HIDDEN = { }
 -- Clips whose "number" appears here are pushed to the bottom of every filter (in order).
 local DEPRIORITIZE = {
-    ["0"] = true,
-    ["11"] = true,
-    ["11.2"] = true,
-    ["18"] = true
+    ["0"] = true
 }
 
 local function mkText(parent, x, y, size, str, w, left, col, font)

@@ -268,14 +268,64 @@
     ]
   },
   {
-    "id": "clip-28",
+    "id": "clip-mxcpc661-nl44q",
     "number": "11",
-    "label": "DELETE COMMANDS WITHOUT --M TAGS",
+    "label": "CROCKPOT REPEAT COOK (NEEDS 8 AUTORUN)",
     "parts": [
       {
-        "id": "part-28",
+        "id": "part-mxcpc662-4zab8",
+        "label": "Create the crockpot repeat state and helpers",
         "mode": "local",
-        "text": "local h=ConsoleScreenSettings:GetConsoleHistory() for i=#h,1,-1 do if not (h[i].str:find([[--M]],1,true) or h[i].str:find([[--RUN]],1,true)) then table.remove(h,i) end end ConsoleScreenSettings.dirty=true ConsoleScreenSettings:Save() --RUN",
+        "text": "local P=ThePlayer local O=rawget(_G,[[MW_CKR]]) if O and O.off then pcall(O.off) end local K={D=rawget(_G,[[MW_CKD]]) or 3,S=rawget(_G,[[MW_CKS]]) or 30,W=rawget(_G,[[MW_CKW]]) or 240} rawset(_G,[[MW_CKR]],K) function K.say(m) pcall(function() P.components.talker:Say(m,2) end) end function K.st() return P.HUD.controls.virtualstick.touchID~=nil end function K.pot(e) return e~=nil and e:IsValid() and e.prefab~=nil and e.prefab:find([[cookpot]])~=nil and e.replica.container~=nil end function K.cnt(c) local n=0 for _,v in pairs(c:GetItems()) do n=n+1 end return n end function K.opened(e) return P.replica.inventory:GetOpenContainers()[e]~=nil end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-9ygo0",
+        "label": "Add the ingredient counting (inventory, backpack, sack)",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.srcs() local inv=P.replica.inventory local l={inv} local ov=inv:GetOverflowContainer() if ov then l[2]=ov end return l end function K.have() local h={} for _,c in ipairs(K.srcs()) do for _,it in pairs(c:GetItems()) do local s=it.replica.stackable h[it.prefab]=(h[it.prefab] or 0)+(s and s:StackSize() or 1) end end return h end function K.recipe(pot) local r={} for _,it in pairs(pot.replica.container:GetItems()) do r[it.prefab]=(r[it.prefab] or 0)+1 end return r end function K.enough(r) local h=K.have() for pf,n in pairs(r) do if (h[pf] or 0)<n then return false end end return true end function K.src(pf) for _,c in ipairs(K.srcs()) do for n,it in pairs(c:GetItems()) do if it.prefab==pf then return c,n end end end end function K.full() local inv=P.replica.inventory local ov=inv:GetOverflowContainer() return inv:IsFull() and (not ov or ov:IsFull()) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-twdm0",
+        "label": "Add the server action command and wait helpers",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.act(e,n) local x,y,z=e.Transform:GetWorldPosition() TheNet:SendRemoteExecute(string.format([=[local p=ConsoleCommandPlayer() local f=%q local b,bd for _,e in ipairs(TheSim:FindEntities(%f,0,%f,1.5,nil,{[[INLIMBO]]})) do if e.prefab==f then local d=e:GetDistanceSqToPoint(%f,0,%f) if not bd or d<bd then b,bd=e,d end end end if b then p.components.locomotor:PushAction(BufferedAction(p,b,ACTIONS.%s),true) end]=],e.prefab,x,z,x,z,n),x,z) end function K.wt(fn,t) local T=GetTime() while not fn() and GetTime()-T<t do if K.st() then return false end Sleep(.04) end return fn() end function K.stopw() local R=rawget(_G,[[MW_AR]]) if K.walking and R and R.stop then R.stop() end K.walking=false end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-rmgk5",
+        "label": "Add the walk (autorun) and clockwise next crockpot",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.go(e) local R=rawget(_G,[[MW_AR]]) local T=GetTime() while K.on and e:IsValid() do local x,y,z=e.Transform:GetWorldPosition() local px,py,pz=P.Transform:GetWorldPosition() local dx,dz=x-px,z-pz local d=math.max(math.sqrt(dx*dx+dz*dz),.001) if K.st() or GetTime()-T>30 then K.stopw() return false end if d<=K.D then break end local r,u=TheCamera:GetRightVec(),TheCamera:GetDownVec() R.hx=(dx*r.x+dz*r.z)/d R.hy=-(dx*u.x+dz*u.z)/d R.on=true K.walking=true Sleep(.05) end K.stopw() return K.on end function K.nextpot(cur) local x,y,z=P.Transform:GetWorldPosition() local L,cx,cy={},0,0 for _,e in ipairs(TheSim:FindEntities(x,0,z,K.S,nil,{[[INLIMBO]]})) do if K.pot(e) and not e:HasTag([[burnt]]) then local ex,ey,ez=e.Transform:GetWorldPosition() local sx,sy=TheSim:GetScreenPos(ex,ey,ez) L[#L+1]={e=e,x=sx,y=sy} cx,cy=cx+sx,cy+sy end end if #L==0 then return end cx,cy=cx/#L,cy/#L for _,p in ipairs(L) do p.a=math.atan2(p.y-cy,p.x-cx) end table.sort(L,function(a,b) return a.a>b.a end) local ci=0 for i,p in ipairs(L) do if p.e==cur then ci=i end end return L[ci%#L+1].e end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-c48yx",
+        "label": "Add the fill and cook steps",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.mv(pot,pf) local c=pot.replica.container for i=1,3 do local sc,sl=K.src(pf) if not sc then K.say([[missing ]]..pf) return false end local b=K.cnt(c) sc:MoveItemFromCountOfSlot(sl,pot,1) if K.wt(function() return K.cnt(c)>b end,.2) then return true end if K.st() then return false end end K.say([[could not move ]]..pf) return false end function K.fill(pot,r) Sleep(.1) for pf,n in pairs(r) do for i=1,n do if not K.mv(pot,pf) then return false end end end return K.cnt(pot.replica.container)>=4 end function K.press(pot) local cw=P.HUD.controls.containers[pot] if cw and cw.button and cw.button.onclick then pcall(cw.button.onclick) end end function K.cook(pot) for i=1,8 do K.press(pot) if K.wt(function() return K.cooking(pot) or not K.opened(pot) end,.4) then return true end if K.st() then return false end end return false end function K.has(e,a) local l={} pcall(function() e:CollectActions([[SCENE]],P,l,false) end) for _,v in ipairs(l) do if v==a then return true end end return false end function K.cooking(e) if e:HasTag([[burnt]]) then return false end return not K.has(e,ACTIONS.RUMMAGE) and not K.has(e,ACTIONS.HARVEST) end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-3q3j5",
+        "label": "Add the repeat loop (clockwise, wait if cooking, cancel on stick)",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.run(p0,all) if not rawget(_G,[[MW_AR]]) then K.say([[need clip 8]]) return end K.on=true local r=K.recipe(p0) local cur=p0 K.cook(p0) local n=0 while K.on and n<200 do n=n+1 if K.st() then K.say([[cancelled]]) break end if not K.enough(r) then K.say([[ingredients out]]) break end local nx=K.nextpot(cur) if not nx or not K.go(nx) then break end local T=GetTime() while K.on and not K.opened(nx) and GetTime()-T<K.W do if K.st() then K.on=false break end if K.has(nx,ACTIONS.HARVEST) then if K.full() then K.say([[inventory full]]) K.on=false break end K.act(nx,[[HARVEST]]) K.wt(function() return not K.has(nx,ACTIONS.HARVEST) end,1.5) elseif K.has(nx,ACTIONS.RUMMAGE) then K.act(nx,[[RUMMAGE]]) K.wt(function() return K.opened(nx) end,1.2) else Sleep(.15) end end if not K.on then break end if not K.opened(nx) then K.say([[pot not ready]]) break end local k=K.cnt(nx.replica.container) local ok=k>=4 if k==0 then ok=K.fill(nx,r) if not ok then K.say([[could not fill]]) break end end if ok then K.cook(nx) end cur=nx end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-h7jds",
+        "label": "Add start, stop and the dynamic button beside Cook",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR local IB,Im=require([[widgets/imagebutton]]),require([[widgets/image]]) function K.fin() K.on=false K.th=nil K.stopw() end function K.stop() K.on=false KillThreadsWithID([[mwck]]) K.fin() K.say([[crockpot stopped]]) end function K.start(pot) if K.on then K.stop() return end K.th=StartThread(function() local ok,e=pcall(K.run,pot,true) if not ok then Networking_SystemMessage([[CKR: ]]..tostring(e)) end K.fin() end,[[mwck]]) end function K.mk(e,cw) local bw=100 pcall(function() bw=cw.button.image:GetSize() end) local b=cw.button:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) cw.MWck=b b:SetScale(.9) b:SetPosition(bw/2+40,0,0) b.image:SetTint(1,.88,.35,1) b.ic=b:AddChild(Im(GetInventoryItemAtlas([[cookpot.tex]]),[[cookpot.tex]])) b.ic:ScaleToSize(46,46) b.ic:SetClickable(false) b:SetOnClick(function() K.start(e) end) return b end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxcpc662-oh4cu",
+        "label": "Watch open crockpots and update the button",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=MW_CKR function K.watch() local cs=P.HUD.controls.containers if not cs then return end for e,cw in pairs(cs) do if K.pot(e) and cw.button then local b=cw.MWck or K.mk(e,cw) local ok=K.cnt(e.replica.container)>=4 and K.enough(K.recipe(e)) b.image:SetTint(1,.88,.35,ok and 1 or .4) b.ic:SetTint(1,1,1,ok and 1 or .4) end end end function K.off() K.on=false KillThreadsWithID([[mwck]]) K.stopw() if P._ckt then P._ckt:Cancel() P._ckt=nil end for e,cw in pairs(P.HUD.controls.containers or {}) do pcall(function() if cw.MWck then cw.MWck:Kill() cw.MWck=nil end end) end end if P._ckt then P._ckt:Cancel() end P._ckt=P:DoPeriodicTask(.4,function() pcall(K.watch) end) --M",
         "placer": false
       }
     ]
@@ -395,19 +445,6 @@
         "label": "Create the action queue toggle button",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local T=P.HUD.controls.right_root if P._aq then pcall(function() P._aq:Kill() end) end local b=T:AddChild(require([[widgets/imagebutton]])(GetInventoryItemAtlas([[poop.tex]]),[[poop.tex]])) P._aq=b local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b:ForceImageSize(70/k,70/k) b:SetPosition((W*.694-w.x)/k,(H*.31-w.y)/k) function A.sync() pcall(function() b.image:SetTint(1,1,1,A.on and 1 or .5) end) end A.sync() b:SetOnClick(function() if A.on then A.say([[queue off]]) A.done() else A.on=true A.sync() A.say([[tap a plant or item, or drag a box]]) end end) function A.off() A.on=false A.clear() for _,n in ipairs({[[h1]],[[h2]],[[h3]]}) do pcall(function() A[n]:Remove() end) end pcall(function() b:Kill() end) pcall(function() if A.r then A.r:Kill() end end) if P._aq==b then P._aq=nil end end --M",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-29",
-    "number": "11.2",
-    "label": "RESET THE ENTIRE CONSOLE HISTORY",
-    "parts": [
-      {
-        "id": "part-29",
-        "mode": "local",
-        "text": "ConsoleScreenSettings:Reset()",
         "placer": false
       }
     ]
@@ -539,14 +576,36 @@
     ]
   },
   {
-    "id": "clip-58",
+    "id": "clip-mxbj1v0s-i9x60",
     "number": "18",
-    "label": "STOP CLIENT-SIDE BEEFALO AND HP BAR ANNOUNCEMENT SPAM",
+    "label": "WINONA TELEPORT SELECTION",
     "parts": [
       {
-        "id": "part-58",
+        "id": "part-mxbj1v0t-2iv6d",
+        "label": "Create the telebrella map state and say",
         "mode": "local",
-        "text": "local H=ChatHistory H.OrigAdd=H.OrigAdd or H.AddToHistory H.MWH=H.MWH or {} H.AddToHistory=function(s,t,u,n,nm,msg,...) if type(msg)==[[string]] then for _,f in pairs(H.MWH) do local ok,r=pcall(f,t,msg) if ok and r then return end end end return H.OrigAdd(s,t,u,n,nm,msg,...) end H.MWH.hide=function(t,m) local a=m:sub(1,4) if a==[[HPB|]] or a==[[MHP:]] or m==[[mb remote ok]] then return true end end --RUN",
+        "text": "local P=ThePlayer local O=rawget(_G,[[MW_TBM]]) if O and O.off then pcall(O.off) end local T={sel=false,R=rawget(_G,[[MW_TBR]]) or 15} rawset(_G,[[MW_TBM]],T) function T.say(m) pcall(function() P.components.talker:Say(m,2) end) end function T.sync() end --M:winona",
+        "placer": false
+      },
+      {
+        "id": "part-mxbj1v0t-5q5o2",
+        "label": "Add the teleport command (sent to the server)",
+        "mode": "local",
+        "text": "local T=MW_TBM T.CODE=[=[local p=ConsoleCommandPlayer() local px,pz=%f,%f local it=p.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) local rt=it and it.components.remoteteleporter local m=TheWorld.components.winonateleportpadmanager local pads=m and m:GetAllWinonaTeleportPads() if not(rt and pads) then return end local b,bd for pad in pairs(pads) do if pad:IsValid() then local x,y,z=pad.Transform:GetWorldPosition() local d=(x-px)^2+(z-pz)^2 if d<=%d and (not bd or d<bd) then b,bd=pad,d end end end if not b then p.components.talker:Say([[no pad there]]) return end local o=rt.checkdestinationfn rt.checkdestinationfn=function(i,dest,...) if dest~=b then return false end if o then return o(i,dest,...) end return true end p:DoTaskInTime(10,function() rt.checkdestinationfn=o end) p.components.locomotor:PushAction(BufferedAction(p,nil,ACTIONS.REMOTE_TELEPORT,it),true)]=] function T.fire(x,z,r) TheNet:SendRemoteExecute(string.format(T.CODE,x,z,math.floor(r*r)),x,z) end --M:winona",
+        "placer": false
+      },
+      {
+        "id": "part-mxbj1v0t-93kws",
+        "label": "Add the map tap handlers (tap a pad on the map)",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=MW_TBM T.p={} function T.maps() local l={} for _,s in ipairs(TheFrontEnd.screenstack or {}) do if s.name==[[MapScreen]] then l[#l+1]=s end end return l end function T.shut() for _,s in ipairs(T.maps()) do pcall(function() TheFrontEnd:PopScreen(s) end) end end function T.dedupe() local l=T.maps() for i=1,#l-1 do pcall(function() TheFrontEnd:PopScreen(l[i]) end) end end function T.xz(s,px,py) local W,H=TheSim:GetScreenSize() local nx,ny=px/W*2-1,py/H*2-1 local m=s.minimap local x0,y0=m:WorldPosToMapPos(0,0,0) local x1,y1=m:WorldPosToMapPos(1000,0,0) local x2,y2=m:WorldPosToMapPos(0,1000,0) local a,b,c,d=(x1-x0)/1000,(x2-x0)/1000,(y1-y0)/1000,(y2-y0)/1000 local det=a*d-b*c if det==0 then return end return (d*(nx-x0)-b*(ny-y0))/det,(-c*(nx-x0)+a*(ny-y0))/det,2/W/math.abs(a) end function T.pick(px,py) local s=TheFrontEnd:GetActiveScreen() if not(s and s.name==[[MapScreen]] and s.minimap) then return end local ok,x,z,u=pcall(T.xz,s,px,py) if not ok or not x then T.say([[no map position]]) return end T.sel=false T.sync() T.say(math.floor(x)..[[,]]..math.floor(z)) T.fire(x,z,math.max(T.R,45*u)) if P.HUD:IsMapScreenOpen() then pcall(function() P.HUD.controls:ToggleMap() end) end end T.h1=TheInput:AddTouchStartHandler(function(i,x,y) T.p[i]={x,y,GetTime()} end) T.h2=TheInput:AddTouchEndHandler(function(i,x,y) local s=T.p[i] T.p[i]=nil if P~=ThePlayer or not T.sel or not s or s[3]<=T.t0 then return end local W,H=TheSim:GetScreenSize() if (s[1]-x)^2+(s[2]-y)^2<(H*.03)^2 then T.pick(x,y) end end) --M:winona",
+        "placer": false
+      },
+      {
+        "id": "part-mxbj1v0t-0j1i0",
+        "label": "Create the telebrella map toggle button",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=MW_TBM local C=P.HUD.controls local R=C.right_root if P._tbm then pcall(function() P._tbm:Kill() end) end if T.on_eq then P:RemoveEventCallback([[equip]],T.on_eq) P:RemoveEventCallback([[unequip]],T.on_eq) end local b=R:AddChild(require([[widgets/imagebutton]])(GetInventoryItemAtlas([[winona_telebrella.tex]]),[[winona_telebrella.tex]])) P._tbm=b T.t0=0 local W,H=TheSim:GetScreenSize() local w=R:GetWorldPosition() local k=R:GetWorldScale().x b:ForceImageSize(70/k,70/k) b:SetPosition((W*.694-w.x)/k,(H*.2-w.y)/k) local function has_tb() local it=P.replica.inventory and P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) return it and tostring(it.prefab):find([[telebrella]])~=nil end function T.sync() pcall(function() if has_tb() then b:Show() b.image:SetTint(1,1,1,T.sel and 1 or .5) else T.sel=false b:Hide() end end) end T.on_eq=function() P:DoTaskInTime(0,T.sync) end P:ListenForEvent([[equip]],T.on_eq) P:ListenForEvent([[unequip]],T.on_eq) T.sync() function T.map() if P.HUD:IsMapScreenOpen() then return end local ok,e=pcall(function() C:ToggleMap() end) if not ok then T.say([[map err: ]]..tostring(e)) end end b:SetOnClick(function() if T.sel and P.HUD:IsMapScreenOpen() then T.sel=false T.sync() pcall(function() C:ToggleMap() end) return end if not has_tb() then T.sync() return end T.sel=true T.t0=GetTime() T.sync() T.map() T.say([[tap a teleport pad]]) end) function T.off() T.sel=false if T.on_eq then P:RemoveEventCallback([[equip]],T.on_eq) P:RemoveEventCallback([[unequip]],T.on_eq) T.on_eq=nil end for _,n in ipairs({[[h1]],[[h2]]}) do pcall(function() T[n]:Remove() end) end pcall(function() b:Kill() end) if P._tbm==b then P._tbm=nil end end --M:winona",
         "placer": false
       }
     ]
@@ -729,7 +788,7 @@
         "id": "part-77",
         "label": "Create the on-screen alignment controls",
         "mode": "local",
-        "text": "local Tx=require[[widgets/text]] local P=ThePlayer local C=P.HUD.controls local W,H=TheSim:GetScreenSize() local w=C:GetWorldPosition() local k=C:GetScale().x local b1,b2=MW_AL.mk([[alb]],[[left]],-1),MW_AL.mk([[alt]],[[right]],1) if C.alx then C.alx:Kill() end local t=C:AddChild(Tx(UIFONT,18,([[]]))) C.alx=t t:Hide() b1:SetPosition((1.025*H-w.x)/k,(0.262*H-w.y)/k) t:SetPosition((1.1111*H-w.x)/k,(0.263*H-w.y)/k) b2:SetPosition((W-1.0278*H-w.x)/k,(0.2639*H-w.y)/k) local pc=P.components.playercontroller if P._alt then P._alt:Cancel() end P._alt=P:DoPeriodicTask(.2,function() if pc.placer or pc.deployplacer then t:SetString(MW_AL.lb()) b1:Show() b2:Show() t:Show() else b1:Hide() b2:Hide() t:Hide() end end) --M",
+        "text": "local Tx=require[[widgets/text]] local P=ThePlayer local C=P.HUD.controls local W,H=TheSim:GetScreenSize() local w=C:GetWorldPosition() local k=C:GetScale().x local b1,b2=MW_AL.mk([[alb]],[[left]],-1),MW_AL.mk([[alt]],[[right]],1) if C.alx then C.alx:Kill() end local t=C:AddChild(Tx(UIFONT,18,([[]]))) C.alx=t t:Hide() b1:SetPosition((1.025*H-w.x)/k,(0.262*H-w.y)/k) t:SetPosition((1.1111*H-w.x)/k,(0.263*H-w.y)/k) b2:SetPosition((W-1.0278*H-w.x)/k,(0.2639*H-w.y)/k) P._al={b1,b2,t} if MW_ApplyPos then pcall(MW_ApplyPos) end local pc=P.components.playercontroller if P._alt then P._alt:Cancel() end P._alt=P:DoPeriodicTask(.2,function() if rawget(_G,[[MW_BP_SCREEN]]) or pc.placer or pc.deployplacer then t:SetString(MW_AL.lb()) b1:Show() b2:Show() t:Show() else b1:Hide() b2:Hide() t:Hide() end end) --M",
         "placer": false
       }
     ]
@@ -1164,6 +1223,19 @@
         "label": "Optional Run the upload/open-browser step",
         "mode": "local",
         "text": "MW_Up() --RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-29",
+    "number": "M10",
+    "label": "RESET THE ENTIRE CONSOLE HISTORY",
+    "parts": [
+      {
+        "id": "part-29",
+        "mode": "local",
+        "text": "ConsoleScreenSettings:Reset()",
         "placer": false
       }
     ]
