@@ -51,6 +51,8 @@ local PRETTY = {
     ["_al[1]"] = "Align: Left",
     ["_al[2]"] = "Align: Right",
     ["_al[3]"] = "Align: Label",
+    ["_md"] = "Beefalo Domestication",
+    ["_mk"] = "Beefalo Buck Timer",
     ["C.MW_cb"] = "One-Tap Console",
     ["C.ab"] = "Spellbook / Ability",
     ["C.ab1"] = "Wanda: Heal Watch",
@@ -74,7 +76,7 @@ local ORIG_TINT = {
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,
