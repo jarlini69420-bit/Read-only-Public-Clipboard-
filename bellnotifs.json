@@ -293,5 +293,10 @@
     "id": "mxh0mpl7tjh7",
     "text": "Added (9B) Domestication and Buck timer badges",
     "ts": 1796874411787
+  },
+  {
+    "id": "mxi9m8rdlmj2",
+    "text": "Updated Rotation, Autorun and Swap button looks. Delete and reinstall, check browser macro manager under each one for misses and delete. They're already sorted so if its red, it should be deleted BUT again, except for the bottom red, the applier.",
+    "ts": 1796949972697
   }
 ]
