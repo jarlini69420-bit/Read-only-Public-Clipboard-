@@ -619,6 +619,8 @@ local PER = 6
 local ROWH = 64
 local Y0 = 130
 local FILT = { "all", "on", "off", "none", "partial", "tool" }
+local ADVF = { "all", "hit", "changed", "miss", "dup", "idx" }
+local ADVLAB = { "All", "Hit", "Chg", "Miss", "Dup", "Idx" }
 local FNAME = { all = "All", on = "Enabled", off = "Disabled", none = "Not installed", partial = "Partial", tool = "Tools" }
 local COL = {
     on = { .35, 1, .45, 1 },
@@ -683,6 +685,7 @@ end
 local CS = Class(Screen, function(self)
     Screen._ctor(self, "MWTestCmdScreen")
     self.fi, self.top, self.rw = 1, 1, {}
+    self.hist, self.adv = {}, false
     rawset(_G, "MW_CSS_INSTANCE", self)
 
     -- dim the world behind (lower MW_CSA to see more of the game)
@@ -714,7 +717,7 @@ local CS = Class(Screen, function(self)
 mkText(r, -400, 208, 14, JSON_URL, 380, true, UICOLOURS.GOLD_UNIMPORTANT, CHATFONT)
 
     -- Individual filter chips
-    self.filtBtns = {}
+    self.filtBtns, self.filtLab = {}, {}
     local filtLayout = {
         { "all", "All" }, { "on", "On" }, { "off", "Off" },
         { "none", "None" }, { "partial", "Part" }, { "tool", "Tools" },
@@ -732,6 +735,7 @@ mkText(r, -400, 208, 14, JSON_URL, 380, true, UICOLOURS.GOLD_UNIMPORTANT, CHATFO
             self:Refresh()
         end, { .32, .24, .14, 1 })
         self.filtBtns[i] = { btn = b, text = bt, key = key }
+        self.filtLab[i] = lab
         if b.SetFocusScale then b:SetFocusScale(1, 1, 1) end
         b.OnGainFocus = function() end
         b.OnLoseFocus = function() end
@@ -755,7 +759,12 @@ mkText(r, -400, 208, 14, JSON_URL, 380, true, UICOLOURS.GOLD_UNIMPORTANT, CHATFO
     mkBtn(r, -170, -268, 140, 46, "Up", function() self:Scroll(-PER + 1) end)
     mkBtn(r, 170, -268, 140, 46, "Down", function() self:Scroll(PER - 1) end)
     mkBtn(r, 430, -268, 120, 46, "Button Placer", function() self:OpenMover() end, { .20, .34, .42, 1 })
-    mkBtn(r, -530, -268, 130, 46, "Save Offline", function() self:SaveOffline() end, { .25, .30, .42, 1 })
+    local _, atxt = mkBtn(r, 305, -268, 120, 46, "Advanced", function() self:ToggleAdv() end, { .34, .26, .42, 1 })
+    self.advText = atxt
+    local _, stxt = mkBtn(r, -530, -268, 130, 46, "Save Offline", function()
+        if self.adv then self:SortMacro() else self:SaveOffline() end
+    end, { .25, .30, .42, 1 })
+    self.saveText = stxt
     local _, mtxt = mkBtn(r, -385, -268, 130, 46, "...", function() self:ToggleMode() end, { .25, .30, .42, 1 })
     self.modeText = mtxt
     getP("mw_off_mode", function(m)
@@ -850,10 +859,13 @@ function CS:Reload()
 end
 
 function CS:ShowMode()
-    pc(function() self.modeText:SetString(self.localFirst and "Local first" or "Online first") end)
+    pc(function()
+        self.modeText:SetString(self.adv and ("Undo " .. #self.hist) or (self.localFirst and "Local first" or "Online first"))
+    end)
 end
 
 function CS:ToggleMode()
+    if self.adv then self:Undo() return end
     self.localFirst = not self.localFirst
     self:ShowMode()
     setP("mw_off_mode", self.localFirst and "1" or "0", function()
@@ -956,6 +968,7 @@ function CS:Msg(m)
 end
 
 function CS:List()
+    if self.adv then return self:AdvList() end
     local f = FILT[self.fi]
     local normal, deprio = {}, {}
     for _, c in ipairs(D.clips) do
@@ -993,7 +1006,7 @@ function CS:Refresh()
     for i = 1, PER do
         local e = L[self.top + i - 1]
         if e then
-            if e.t == "c" then self:Row(i, e) else self:XRow(i, e) end
+            if e.t == "c" then self:Row(i, e) elseif e.t == "x" then self:XRow(i, e) else self:AdvRow(i, e) end
         end
     end
 
@@ -1008,6 +1021,7 @@ function CS:Refresh()
                 end)
             end
             if fb.text then
+                pc(function() fb.text:SetString(self.adv and ADVLAB[i] or self.filtLab[i]) end)
                 pc(function()
                     fb.text:SetColour(on and 1 or .82, on and .92 or .72, on and .55 or .45, 1)
                 end)
@@ -1082,6 +1096,289 @@ function CS:Row(i, e)
 end
 
 -- sub-row for an Alternative / Remove / Optional part
+
+---------------------------------------------------------------- advanced (macro lines, like mw-compare.html)
+local function isApplier(l) return l:find("MW_BP_APPLY_V", 1, true) ~= nil end
+
+local function lineName(l)
+    local t = (l:sub(2):gsub("^@[^|]+|", ""))
+    local f = t:match("function%s+([%a_][%w_%.:]*)") or t:match("([%a_][%w_%.]*)%s*=%s*function")
+    if f then return "function " .. f end
+    t = t:gsub("%s+", " ")
+    return #t > 44 and (t:sub(1, 43) .. "...") or t
+end
+
+-- how many --M / --RUN tags sit before the end of the line (two commands glued together)
+local function gluedCount(l)
+    local t, n = (l:gsub("%s+$", "")), 0
+    for _, tg in ipairs({ "--M", "--RUN" }) do
+        local init = 1
+        while true do
+            local a, b = t:find(tg, init, true)
+            if not a then break end
+            local _, e = t:find("^:[%w_,]+", b + 1)
+            if (e or b) < #t then n = n + 1 end
+            init = b + 1
+        end
+    end
+    return n
+end
+
+local function partName(pi)
+    local p = D.P[pi]
+    local c = p and D.clips[p.c]
+    if not c then return "?" end
+    local pl = p.part and p.part.label and tostring(p.part.label) or ""
+    if #c.parts > 1 and pl ~= "" then return c.num .. " " .. c.label .. " > " .. pl end
+    return c.num .. " " .. c.label
+end
+
+local function cut(s, n) s = tostring(s) return #s > n and (s:sub(1, n - 1) .. "...") or s end
+
+local ADVCOL = { hit = COL.on, changed = COL.partial, miss = { 1, .5, .5, 1 }, idx = COL.tool }
+
+function CS:AdvList()
+    local f = ADVF[self.fi]
+    local out = {}
+    if f == "idx" then
+        for pi in ipairs(D.P) do
+            if not D.pm[pi] then out[#out + 1] = { t = "i", pi = pi } end
+        end
+        return out
+    end
+    local seen = {}
+    for _, l in ipairs(D.macro) do
+        local n = norm(l, true)
+        seen[n] = (seen[n] or 0) + 1
+    end
+    for i, l in ipairs(D.macro) do
+        local o = D.mo[i]
+        local st = o and o.kind or "miss"
+        local dup = seen[norm(l, true)] > 1
+        if f == "all" or f == st or (f == "dup" and dup) then
+            out[#out + 1] = { t = "m", i = i, l = l, o = o, st = st, dup = dup }
+        end
+    end
+    return out
+end
+
+function CS:AdvSummary()
+    local h, c, m, d, seen = 0, 0, 0, 0, {}
+    for _, l in ipairs(D.macro) do
+        local n = norm(l, true)
+        seen[n] = (seen[n] or 0) + 1
+    end
+    for i, l in ipairs(D.macro) do
+        local o = D.mo[i]
+        if not o then m = m + 1 elseif o.kind == "changed" then c = c + 1 else h = h + 1 end
+        if seen[norm(l, true)] > 1 then d = d + 1 end
+    end
+    local x = 0
+    for pi in ipairs(D.P) do
+        if not D.pm[pi] then x = x + 1 end
+    end
+    return #D.macro .. " lines: hit " .. h .. ", changed " .. c .. ", miss " .. m .. ", dup " .. d .. ", only in index " .. x
+end
+
+function CS:Snap()
+    local m, o = {}, {}
+    for i, l in ipairs(D.macro) do m[i] = l end
+    for i, l in ipairs(D.off) do o[i] = l end
+    self.hist[#self.hist + 1] = { m = m, o = o }
+    if #self.hist > 40 then table.remove(self.hist, 1) end
+    self:ShowMode()
+end
+
+function CS:Undo()
+    local s = table.remove(self.hist)
+    if not s then self:Msg("Nothing to undo.") return end
+    D.macro, D.off = s.m, s.o
+    reindex()
+    save()
+    self:ShowMode()
+    self:Msg("Undone (" .. #self.hist .. " more). Saved.")
+    self:Refresh()
+end
+
+function CS:ToggleAdv()
+    self.adv = not self.adv
+    self.fi, self.top, self.darmed, self.view = 1, 1, nil, nil
+    pc(function() self.advText:SetString(self.adv and "Normal" or "Advanced") end)
+    pc(function() self.saveText:SetString(self.adv and "Sort" or "Save Offline") end)
+    self:ShowMode()
+    self:Msg(self.adv and self:AdvSummary() or "Back to the clip list.")
+    self:Refresh()
+end
+
+-- clip order, then part order (same order insertLine uses). Lines that match nothing stay in
+-- their slots; the button placer apply line is moved to the very end.
+function CS:SortMacro()
+    local slots, items = {}, {}
+    for i, l in ipairs(D.macro) do
+        local o = D.mo[i]
+        if o then
+            slots[#slots + 1] = i
+            items[#items + 1] = { l = l, k = o.pi, i = i }
+        end
+    end
+    table.sort(items, function(a, b)
+        if a.k ~= b.k then return a.k < b.k end
+        return a.i < b.i
+    end)
+    local new = {}
+    for i, l in ipairs(D.macro) do new[i] = l end
+    for n, s in ipairs(slots) do new[s] = items[n].l end
+    local keep, ap = {}, {}
+    for _, l in ipairs(new) do
+        if isApplier(l) then ap[#ap + 1] = l else keep[#keep + 1] = l end
+    end
+    for _, l in ipairs(ap) do keep[#keep + 1] = l end
+    local moved = 0
+    for i, l in ipairs(keep) do
+        if l ~= D.macro[i] then moved = moved + 1 end
+    end
+    if moved == 0 then
+        self:Msg("Already in clip order.")
+        return
+    end
+    self:Snap()
+    D.macro = keep
+    reindex()
+    save()
+    self.top = 1
+    self:Msg("Sorted: " .. moved .. " line positions changed. Saved; Undo is available.")
+    self:Refresh()
+end
+
+function CS:MoveLine(i, j)
+    if j < 1 or j > #D.macro then return end
+    self:Snap()
+    local l = table.remove(D.macro, i)
+    table.insert(D.macro, j, l)
+    reindex()
+    save()
+    if j < self.top then self.top = j elseif j > self.top + PER - 1 then self.top = j - PER + 1 end
+    self:Msg("Moved line " .. i .. " to " .. j .. ". Saved.")
+    self:Refresh()
+end
+
+function CS:FlipMode(i)
+    local l = D.macro[i]
+    if not l then return end
+    self:Snap()
+    D.macro[i] = (l:sub(1, 1) == "R" and "L" or "R") .. l:sub(2)
+    reindex()
+    save()
+    self:Msg("Line " .. i .. " is now " .. (D.macro[i]:sub(1, 1) == "R" and "remote (R)" or "local (L)") .. ". Saved.")
+    self:Refresh()
+end
+
+function CS:AdvDel(i, t)
+    local l = D.macro[i]
+    if not l then return end
+    local key = "m" .. i .. ":" .. #l
+    if self.darmed ~= key then
+        self.darmed = key
+        if t then pc(function() t:SetString("Sure?") end) end
+        self.inst:DoTaskInTime(3, function()
+            if self.darmed == key then
+                self.darmed = nil
+                if t then pc(function() t:SetString("Del") end) end
+            end
+        end)
+        return
+    end
+    self.darmed = nil
+    self:Snap()
+    table.remove(D.macro, i)
+    reindex()
+    save()
+    self:Msg("Deleted line " .. i .. ". Saved; Undo is available.")
+    self:Refresh()
+end
+
+function CS:AdvAdd(pi)
+    local p = D.P[pi]
+    local c = p and D.clips[p.c]
+    if not c then return end
+    self:Snap()
+    if D.po[pi] then
+        enablePis(c, { pi })
+        self:Msg("Enabled the disabled copy. Saved.")
+    else
+        installPart(c, pi)
+        self:Msg("Added in clip order. Saved. Tap Run on the clip to apply now.")
+    end
+    self:Refresh()
+end
+
+-- shows the command a chunk at a time in the message line; tap Show again for the next chunk
+function CS:AdvShow(key, head, text)
+    local CH = 95
+    local v = self.view
+    if v and v.key == key then v.pos = v.pos + CH else v = { key = key, pos = 1 } self.view = v end
+    if v.pos > #text then v.pos = 1 end
+    local n = math.ceil(#text / CH)
+    self:Msg(head .. " (" .. math.floor((v.pos - 1) / CH) + 1 .. "/" .. n .. "): " .. text:sub(v.pos, v.pos + CH - 1))
+end
+
+function CS:AdvRow(i, e)
+    local y = Y0 - (i - 1) * ROWH
+    local r, rw = self.root, self.rw
+    rw[#rw + 1] = mkBox(r, -10, y, 1180, 58, .20, .15, .10, .92)
+    local function dis(b)
+        pc(function() b:Disable() end)
+        if b.image then b.image:SetTint(.55, .55, .55, 1) end
+    end
+    if e.t == "i" then
+        local p = D.P[e.pi]
+        local off = D.po[e.pi] and true or false
+        local alt = kindOf(p.part)
+        local info = off and "disabled copy exists" or "in the index, not in your macro"
+        if alt then info = info .. " (" .. alt .. ")" end
+        rw[#rw + 1] = mkText(r, -212, y + 10, 21, "+ " .. cut(partName(e.pi), 62), 755, true, ADVCOL.idx, CHATFONT)
+        rw[#rw + 1] = mkText(r, -212, y - 15, 15, info .. "  -  " .. #p.line .. " chars", 755, true, { .72, .75, .8, 1 }, CHATFONT)
+        local b1 = mkBtn(r, 258, y, 126, 48, off and "Enable" or "Add", function() self:AdvAdd(e.pi) end)
+        rw[#rw + 1] = b1
+        if alt == "alternative" then dis(b1) end
+        rw[#rw + 1] = mkBtn(r, 412, y, 84, 48, "Show", function() self:AdvShow("i" .. e.pi, "index " .. partName(e.pi), p.line) end, { .20, .34, .42, 1 })
+        return
+    end
+    local l, o, st = e.l, e.o, e.st
+    local name
+    if o then
+        local names = {}
+        for _, x in ipairs(o.all or { o.pi }) do names[#names + 1] = partName(x) end
+        name = (st == "changed" and "edited: " or "") .. cut(table.concat(names, "  +  "), 58)
+    elseif isApplier(l) then
+        name = "button placer apply line (keep it last)"
+    else
+        name = cut(lineName(l), 58)
+    end
+    rw[#rw + 1] = mkText(r, -212, y + 10, 21, "#" .. e.i .. " " .. st:upper() .. "  " .. name, 755, true, ADVCOL[st], CHATFONT)
+    local rest = l:sub(2)
+    local tag = rest:match("^@([^|]+)|")
+    local g = gluedCount(l)
+    local info = #l - 1 .. " chars" .. (tag and ("  -  @" .. tag) or "") .. (e.dup and "  -  DUPLICATE" or "")
+        .. (g > 0 and ("  -  " .. (g + 1) .. " COMMANDS GLUED (missing line break)") or "")
+        .. (l:sub(1, 1) == "R" and "  -  remote" or "")
+    rw[#rw + 1] = mkText(r, -212, y - 15, 15, info, 755, true, { .72, .75, .8, 1 }, CHATFONT)
+
+    local can = ADVF[self.fi] == "all"
+    rw[#rw + 1] = mkBtn(r, 195, y, 52, 48, l:sub(1, 1) == "R" and "R" or "L", function() self:FlipMode(e.i) end, { .30, .30, .40, 1 })
+    local bu = mkBtn(r, 258, y, 62, 48, "Up", function() self:MoveLine(e.i, e.i - 1) end)
+    local bd = mkBtn(r, 322, y, 62, 48, "Dn", function() self:MoveLine(e.i, e.i + 1) end)
+    rw[#rw + 1] = bu
+    rw[#rw + 1] = bd
+    if not can or e.i == 1 then dis(bu) end
+    if not can or e.i == #D.macro then dis(bd) end
+    rw[#rw + 1] = mkBtn(r, 412, y, 84, 48, "Show", function() self:AdvShow("m" .. e.i .. ":" .. #l, "#" .. e.i, rest) end, { .20, .34, .42, 1 })
+    local b5, t5
+    b5, t5 = mkBtn(r, 510, y, 70, 48, "Del", function() self:AdvDel(e.i, t5) end, { .45, .22, .20, 1 })
+    rw[#rw + 1] = b5
+end
+
+-- sub-row for an Alternative / Remove / Optional part (kept below)
 function CS:XRow(i, e)
     local c, x = e.c, e.x
     local y = Y0 - (i - 1) * ROWH

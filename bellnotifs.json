@@ -298,5 +298,15 @@
     "id": "mxi9m8rdlmj2",
     "text": "Updated Rotation, Autorun and Swap button looks. Delete and reinstall, check browser macro manager under each one for misses and delete. They're already sorted so if its red, it should be deleted BUT again, except for the bottom red, the applier.",
     "ts": 1796949972697
+  },
+  {
+    "id": "mxkaxim2mrf7",
+    "text": "Updated (0) Macro Manager, Advanced btn, that works the same way as M9 Browser manager but directly ingame. Sort btn in there will be useful to one tap sort all the cmds you have installed. Recommended use is just to delete missed lines that dont say placer. You can undo up to 40 actions with the undo button, careful cause you can cause crashes if you dont know what you're doing. Oh and tap normal btn to toggle off advanced mode.",
+    "ts": 1797073110650
+  },
+  {
+    "id": "mxkce6h3x2aj",
+    "text": "Fixed (23) Alignment toggle throwing error. Delete and install again. You can also check in advanced mode to see if there's residual lines that needs deleting before rerunning macro. They're always below the cmd that got reinstalled",
+    "ts": 1797075567698
   }
 ]
