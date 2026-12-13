@@ -308,5 +308,20 @@
     "id": "mxkce6h3x2aj",
     "text": "Fixed (23) Alignment toggle throwing error. Delete and install again. You can also check in advanced mode to see if there's residual lines that needs deleting before rerunning macro. They're always below the cmd that got reinstalled",
     "ts": 1797075567698
+  },
+  {
+    "id": "mxlkv52wo4tp",
+    "text": "Updated (12) actionQ to harvest crockpot with food. Anyone with existing installs should: delete 12, reinstall, advanced, delete misses below 12s sets commands, then click Sort. Then finally run macro",
+    "ts": 1797150262136
+  },
+  {
+    "id": "mxlkvnm5stms",
+    "text": "Added (12B) actionQ Mass Plant. how to use: prepare a lot of stuff to plant, tap on the plant/seed, tap spread seed, tap the same actionQ poop button, then tap and drag the area where you want to plant.",
+    "ts": 1797150286157
+  },
+  {
+    "id": "mxlroelp6oqe",
+    "text": "Updated (23) Alignment toggle to have an optional show tile grid (the grid that shows up when you hold a pitchfork). No reinstall required",
+    "ts": 1797161705197
   }
 ]
