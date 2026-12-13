@@ -844,29 +844,14 @@
     ]
   },
   {
-    "id": "group-22",
+    "id": "clip-mxmczljo-2s4g6",
     "number": "22",
     "label": "BRIGHTSHADE SPAWN-BLOCK RANGEFINDER",
     "parts": [
       {
-        "id": "part-73",
-        "label": "Create the Brightshade placement rangefinder",
+        "id": "part-mxmczljo-nyl1w",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls if C.bsb then C.bsb:Kill() end local Wd,Im=require[[widgets/widget]],require[[widgets/image]] local B=C:AddChild(Wd([[bsb]])) C.bsb=B B:MoveToBack() B.D={} B.Q={} for i=1,200 do local d=Im([[images/global.xml]],[[square.tex]]) B:AddChild(d) d:ScaleToSize(4,4) d:Hide() B.D[i]=d end --M",
-        "placer": false
-      },
-      {
-        "id": "part-74",
-        "label": "Find nearby blockers and calculate valid planting spots",
-        "mode": "local",
-        "text": "local P=ThePlayer local B=P.HUD.controls.bsb local R,N=30,48 B.F=function() local x,_,z=P.Transform:GetWorldPosition() local L={} for _,e in ipairs(TheSim:FindEntities(x,0,z,100,{[[lunarthrall_plant]]})) do local a,_,b=e.Transform:GetWorldPosition() L[#L+1]={a,b} end local Q={} for i,c in ipairs(L) do for j=0,N-1 do local t=j*6.2832/N local px,pz=c[1]+R*math.cos(t),c[2]+R*math.sin(t) local ok=#Q<#B.D for m,o in ipairs(L) do if m~=i and (px-o[1])^2+(pz-o[2])^2<R*R then ok=false break end end if ok then Q[#Q+1]={px,pz} end end end B.Q=Q end --M",
-        "placer": false
-      },
-      {
-        "id": "part-75",
-        "label": "Update the rangefinder display while placing or planting",
-        "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls local B=C.bsb local pc=P.components.playercontroller local w=C:GetWorldPosition() local k=C:GetScale().x B.t=0 B.OnUpdate=function(s,dt) local D=B.D if not(pc.placer or pc.deployplacer) then if B.v~=false then B.v=false for i=1,#D do D[i]:Hide() end end return end B.v=true B.t=B.t-dt if B.t<=0 then B.t=.5 B.F() end for i=1,#D do local q,d=B.Q[i],D[i] if q then local a,u=TheSim:GetScreenPos(q[1],0,q[2]) d:SetPosition((a-w.x)/k,(u-w.y)/k) d:SetTint(.2,1,.3,.8) d:Show() else d:Hide() end end end B:StartUpdating() --M",
+        "text": "local P=ThePlayer local pc=P.components.playercontroller if P._bsr then P._bsr:Cancel() end for _,g in pairs(P._bsg or {}) do if g:IsValid() then g:Remove() end end P._bsg={} local G=P._bsg local s=1.008*math.sqrt((rawget(_G,[[MW_BSR]]) or 30)*300/1900) local function rm(e) local g=G[e] if g then if g:IsValid() then g:Remove() end G[e]=nil end end P._bsr=P:DoPeriodicTask(.5,function() if not(pc.placer or pc.deployplacer) then for e in pairs(G) do rm(e) end return end local x,_,z=P.Transform:GetWorldPosition() local L={} for _,e in ipairs(TheSim:FindEntities(x,0,z,100,{[[lunarthrall_plant]]})) do L[#L+1]={e,e:GetDistanceSqToPoint(x,0,z)} end table.sort(L,function(a,b) return a[2]<b[2] end) local keep={} for i=1,math.min(6,#L) do local e=L[i][1] keep[e]=true if not G[e] then local g=CreateEntity() g.entity:SetCanSleep(false) g.persists=false g.entity:AddTransform() g.entity:AddAnimState() for _,t in ipairs({[[CLASSIFIED]],[[NOCLICK]],[[NOBLOCK]],[[FX]],[[DECOR]],[[placer]]}) do g:AddTag(t) end local a,_,b=e.Transform:GetWorldPosition() g.Transform:SetPosition(a,0,b) g.Transform:SetScale(s,s,s) local m=g.AnimState m:SetBank([[firefighter_placement]]) m:SetBuild([[firefighter_placement]]) m:PlayAnimation([[idle]]) m:SetLightOverride(1) m:SetOrientation(ANIM_ORIENTATION.OnGround) m:SetLayer(LAYER_BACKGROUND) m:SetSortOrder(1) m:SetAddColour(0,.35,.05,0) m:SetMultColour(.4,1,.4,1) G[e]=g end end for e in pairs(G) do if not(keep[e] and e:IsValid()) then rm(e) end end end) --M",
         "placer": false
       }
     ]
@@ -969,37 +954,30 @@
     ]
   },
   {
-    "id": "clip-mxagji8g-x73mj",
+    "id": "clip-mxmg8aed-uzard",
     "number": "27",
     "label": "FIG TREE PLANTING SPACING HELPER",
-    "description": "The spacing helper is off by default; use the chat-screen button to toggle it on.",
+    "description": "Pink firefighter spacing rings for fig/ocean trees. Off by default; toggle with the chat-screen button.",
     "parts": [
       {
-        "id": "part-mxagji8g-1esi1",
-        "label": "Create the Fig tree spacing rangefinder",
+        "id": "part-mxmg8aed-lst00",
+        "label": "Create the Fig spacing helper",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls if C.bs then pcall(function() if C.bs.GC then C.bs.GC() end end) C.bs:Kill() end local Wd,Im=require[[widgets/widget]],require[[widgets/image]] local B=C:AddChild(Wd([[bs]])) C.bs=B B:MoveToBack() B.D={} B.Q={} function B.dot() local d=Im([[images/global.xml]],[[square.tex]]) B:AddChild(d) d:ScaleToSize(4,4) d:Hide() return d end --M",
+        "text": "local P=ThePlayer local C=P.HUD.controls if C.bs then pcall(function() if C.bs.FRoff then C.bs.FRoff() end end) if C.bs._fr then C.bs._fr:Cancel() end C.bs:Kill() end local Wd=require[[widgets/widget]] local B=C:AddChild(Wd([[bs]])) C.bs=B B:MoveToBack() B.FR={} B.on=false --M",
         "placer": false
       },
       {
-        "id": "part-mxagji8g-1mcwl",
-        "label": "Find nearby Fig trees and calculate spacing",
+        "id": "part-mxmg8aed-fhip2",
+        "label": "Show pink firefighter spacing rings",
         "mode": "local",
-        "text": "local P=ThePlayer local B=P.HUD.controls.bs local R,N=2,40 local MAX=rawget(_G,[[MW_FRM]]) or 35 B.F=function() local x,_,z=P.Transform:GetWorldPosition() local Q={} for _,e in ipairs(TheSim:FindEntities(x,0,z,MAX)) do local f=e.prefab or [[]] if f==[[oceantreenut]] or f==[[underwater_salvageable]] or f==[[oceantree]] or f==[[oceantree_pillar]] or f==[[winch]] then local a,_,b=e.Transform:GetWorldPosition() for j=0,N-1 do local t=j*6.2832/N Q[#Q+1]={a+R*math.cos(t),b+R*math.sin(t)} end end end B.Q=Q end --M",
+        "text": "local P=ThePlayer local B=P.HUD.controls.bs local R=2 local MAX=rawget(_G,[[MW_FRM]]) or 35 if B._fr then B._fr:Cancel() end for _,g in pairs(B.FR or {}) do if g:IsValid() then g:Remove() end end B.FR={} local s=1.008*math.sqrt(R*300/1900) local function rm(G,e) local g=G[e] if g then if g:IsValid() then g:Remove() end G[e]=nil end end B.FRoff=function() local G=P.HUD.controls.bs and P.HUD.controls.bs.FR or {} for e in pairs(G) do rm(G,e) end end B._fr=P:DoPeriodicTask(.5,function() local B=P.HUD.controls.bs if not B then return end local G=B.FR if not G then return end if not B.on then B.FRoff() return end local x,_,z=P.Transform:GetWorldPosition() local keep={} for _,e in ipairs(TheSim:FindEntities(x,0,z,MAX)) do local f=e.prefab or [[]] if f==[[oceantreenut]] or f==[[underwater_salvageable]] or f==[[oceantree]] or f==[[oceantree_pillar]] or f==[[winch]] then keep[e]=true if not G[e] then local g=CreateEntity() g.entity:SetCanSleep(false) g.persists=false g.entity:AddTransform() g.entity:AddAnimState() for _,t in ipairs({[[CLASSIFIED]],[[NOCLICK]],[[NOBLOCK]],[[FX]],[[DECOR]],[[placer]]}) do g:AddTag(t) end local a,_,b=e.Transform:GetWorldPosition() g.Transform:SetPosition(a,0,b) g.Transform:SetScale(s,s,s) local m=g.AnimState m:SetBank([[firefighter_placement]]) m:SetBuild([[firefighter_placement]]) m:PlayAnimation([[idle]]) m:SetLightOverride(1) m:SetOrientation(ANIM_ORIENTATION.OnGround) m:SetLayer(LAYER_WORLD) m:SetSortOrder(3) m:SetFinalOffset(7) m:SetAddColour(0,.05,.15,0) m:SetMultColour(1,.3,.6,1) G[e]=g end end end for e in pairs(G) do if not(keep[e] and e:IsValid()) then rm(G,e) end end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxagji8g-1451b",
-        "label": "Draw and toggle the spacing indicators",
+        "id": "part-mxmg8aed-0aa8v",
+        "label": "Add the chat-screen toggle button",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls local B=C.bs local SW,SH=TheSim:GetScreenSize() B.on=false B.t=0 B.OnUpdate=function(s,dt) local D=B.D if not B.on then if not B.hid then B.hid=true for i=1,#D do D[i]:Hide() end end return end B.hid=false B.t=B.t-dt if B.t<=0 then B.t=.5 if B.F then B.F() end end local wp=C:GetWorldPosition() local sc=C:GetScale().x local Q=B.Q or{} local n=0 for i=1,#Q do local q=Q[i] local a,u=TheSim:GetScreenPos(q[1],0,q[2]) if a and u and a>-40 and u>-40 and a<SW+40 and u<SH+40 then n=n+1 local dd=D[n] if not dd then dd=B.dot() D[n]=dd end dd:SetPosition((a-wp.x)/sc,(u-wp.y)/sc) dd:SetTint(1,.3,.6,.8) dd:Show() end end for i=n+1,#D do D[i]:Hide() end end --M",
-        "placer": false
-      },
-      {
-        "id": "part-mxagji8g-io68b",
-        "label": "Add the chat-screen button to turn the helper on or off",
-        "mode": "local",
-        "text": "local P=ThePlayer local B=P.HUD.controls.bs if not B then return end local S=require[[screens/chatinputscreen]] local IB=require[[widgets/imagebutton]] S.MWB=S.MWB or S._ctor S._ctor=function(s,...) S.MWB(s,...) local r=s.root or s local W,H=TheSim:GetScreenSize() local k=r:GetScale().x local w=r:GetWorldPosition() if s.MW_bb then s.MW_bb:Kill() end local b=r:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) s.MW_bb=b b:SetScale(.9) b.image:SetTint(1,1,1,.35) local K=[[Chat.Fig]] local o=(rawget(_G,[[MW_BP_POS]]) or {})[K] b:SetPosition(o and o.x or (0.3657*H-w.x)/k,o and o.y or (0.2722*H-w.y)/k) b:SetOnClick(function() B.on=not B.on if B.on then if not B.updating then B:StartUpdating() end B.t=0 if B.F then B.F() end b.image:SetTint(.4,1,.5,.8) Networking_SystemMessage([[bs on]]) else B.Q={} for i=1,#B.D do B.D[i]:Hide() end b.image:SetTint(1,1,1,.35) Networking_SystemMessage([[bs off]]) end end) end --M",
+        "text": "local P=ThePlayer local B=P.HUD.controls.bs if not B then return end local S=require[[screens/chatinputscreen]] local IB=require[[widgets/imagebutton]] S.MWB=S.MWB or S._ctor S._ctor=function(s,...) S.MWB(s,...) local r=s.root or s local W,H=TheSim:GetScreenSize() local k=r:GetScale().x local w=r:GetWorldPosition() if s.MW_bb then s.MW_bb:Kill() end local b=r:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) s.MW_bb=b b:SetScale(.9) b.image:SetTint(1,1,1,.35) local K=[[Chat.Fig]] local o=(rawget(_G,[[MW_BP_POS]]) or {})[K] b:SetPosition(o and o.x or (0.3657*H-w.x)/k,o and o.y or (0.2722*H-w.y)/k) b:SetOnClick(function() local B=P.HUD.controls.bs if not B then return end B.on=not B.on if B.on then b.image:SetTint(.4,1,.5,.8) Networking_SystemMessage([[bs on]]) else if B.FRoff then B.FRoff() end b.image:SetTint(1,1,1,.35) Networking_SystemMessage([[bs off]]) end end) end --M",
         "placer": false
       }
     ]

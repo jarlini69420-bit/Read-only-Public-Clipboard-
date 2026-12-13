@@ -323,5 +323,10 @@
     "id": "mxlroelp6oqe",
     "text": "Updated (23) Alignment toggle to have an optional show tile grid (the grid that shows up when you hold a pitchfork). No reinstall required",
     "ts": 1797161705197
+  },
+  {
+    "id": "mxmhaernchvk",
+    "text": "Updated (22)(27) to use the same ring as flingo ring. Delete, reinstall, use advanced mode to removed residual lines(red misses that don't say placer), use the miss filter to find them instantly",
+    "ts": 1797204722243
   }
 ]
