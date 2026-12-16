@@ -1,6 +1,8 @@
 -- btnplacer.lua : nudge tool for custom HUD buttons on ThePlayer / HUD.controls.
 -- Save → mw_bp_pos + inject apply snippet into mw_macro.
 -- Refresh → reset CURRENT button to its last saved position (tracers stay).
+-- Selection: TAP the button / badge / readout on screen (no arrow buttons). Invisible buttons get a cyan
+-- outline so they can be tapped; the selected one gets an orange outline + the crosshair.
 
 if rawget(_G, "MW_BP_SCREEN") then return end
 
@@ -48,9 +50,7 @@ local PRETTY = {
     ["_mb"] = "Mount HP Badge",
     ["_aq"] = "Action Queue (fertilize)",
     ["_tbm"] = "Telebrella Map",
-    ["_al[1]"] = "Align: Left",
-    ["_al[2]"] = "Align: Right",
-    ["_al[3]"] = "Align: Label",
+    ["_al"] = "Alignment Toggle (arrows + label, moves as one)",
     ["_md"] = "Beefalo Domestication",
     ["_mk"] = "Beefalo Buck Timer",
     ["C.MW_cb"] = "One-Tap Console",
@@ -70,9 +70,7 @@ local ALWAYS_INVIS = {
 }
 
 -- Buttons whose normal look is fully opaque (the placer assumes 50% alpha otherwise)
-local ORIG_TINT = {
-    ["_al[1]"] = { 1, 1, 1, 1 }, ["_al[2]"] = { 1, 1, 1, 1 }, ["_al[3]"] = { 1, 1, 1, 1 },
-}
+local ORIG_TINT = {}
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
@@ -468,7 +466,9 @@ local function mkBox(parent, x, y, w, h, alpha)
 end
 
 -- Gold DST buttons when StandardButton exists; warm parchment fallback otherwise.
+local PANEL_CTRL = {}
 local function mkBtn(parent, x, y, w, h, label, fn, tint)
+    PANEL_CTRL[#PANEL_CTRL + 1] = { x = x, y = y, w = w, h = h }
     if TEMPLATES and TEMPLATES.StandardButton then
         local b = parent:AddChild(TEMPLATES.StandardButton(fn, label, {w, h}))
         b:SetPosition(x, y)
@@ -491,6 +491,7 @@ end
 
 -- Hold-to-repeat (first step immediately, then every `rate` seconds while held)
 local function mkHoldBtn(parent, x, y, w, h, label, fn, tint, rate)
+    PANEL_CTRL[#PANEL_CTRL + 1] = { x = x, y = y, w = w, h = h }
     rate = rate or 0.07
     local b
     if TEMPLATES and TEMPLATES.StandardButton then
@@ -682,6 +683,147 @@ local function updateTracers(self)
     if h.vLine then safe(function() h.vLine:SetPosition(p.x, p.y) end) end
 end
 
+
+---------------------------------------------------------------- tap select: rectangles + outlines
+-- All rectangles are in screen pixels (origin bottom-left), the same space as touch coordinates.
+local function wscale(o)
+    local sc = safe(function() return o:GetWorldScale() end)
+    return (sc and sc.x and math.abs(sc.x) > 1e-4) and math.abs(sc.x) or 1
+end
+
+-- Rectangle of ONE widget from its image / text size (nil when it has no size of its own)
+local function ownRect(n)
+    local wp = safe(function() return n:GetWorldPosition() end)
+    if not (wp and wp.x) then return end
+    local iw, ih, o
+    local cands = {}
+    if n.image then cands[#cands + 1] = n.image end
+    cands[#cands + 1] = n
+    for _, c in ipairs(cands) do
+        if c and c.GetSize then
+            local a, b = safe(function() return c:GetSize() end)
+            if a and b and a > 0 and b > 0 then iw, ih, o = a, b, c break end
+        end
+    end
+    if not iw and n.GetRegionSize then
+        local a, b = safe(function() return n:GetRegionSize() end)
+        if a and b and a > 0 and b > 0 then iw, ih, o = a, b, n end
+    end
+    if not iw then return end
+    local p = (o == n) and wp or safe(function() return o:GetWorldPosition() end) or wp
+    local k = wscale(o)
+    local hw, hh = iw * k / 2, ih * k / 2
+    return p.x - hw, p.y - hh, p.x + hw, p.y + hh
+end
+
+-- Union of the widget and its visible descendants
+local function rectOf(w)
+    local x0, y0, x1, y1
+    local cnt = 0
+    local function walk(n, depth)
+        if not n or depth > 4 or cnt > 60 then return end
+        if depth > 0 and n.shown == false then return end
+        cnt = cnt + 1
+        local a, b, c, d = ownRect(n)
+        if a then
+            x0 = x0 and math.min(x0, a) or a
+            y0 = y0 and math.min(y0, b) or b
+            x1 = x1 and math.max(x1, c) or c
+            y1 = y1 and math.max(y1, d) or d
+        end
+        if n.children then
+            for ch in pairs(n.children) do walk(ch, depth + 1) end
+        end
+    end
+    walk(w, 0)
+    return x0, y0, x1, y1
+end
+
+-- Finger-sized, sanity-capped tap rectangle for a target item
+local function tapRect(item)
+    local w = item.widget
+    local W, H = TheSim:GetScreenSize()
+    W, H = W or 1280, H or 720
+    local minp = math.max(40, H * .055)
+    local x0, y0, x1, y1
+    if item.label == "C.mm" then
+        -- the round minimap is dozens of clipped strips; use its circle (diameter ~ 0.3 * screen height)
+        local wp = safe(function() return w:GetWorldPosition() end)
+        if wp and wp.x then
+            local r = H * .16
+            x0, y0, x1, y1 = wp.x - r, wp.y - r, wp.x + r, wp.y + r
+        end
+    else
+        x0, y0, x1, y1 = rectOf(w)
+    end
+    if not x0 then
+        local sx, sy = screenOf(w)
+        if not sx then return end
+        x0, y0, x1, y1 = sx, sy, sx, sy
+    end
+    -- a group whose descendants span most of the screen is not a usable hit box
+    if (x1 - x0) > W * .7 or (y1 - y0) > H * .7 then
+        local cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        x0, y0, x1, y1 = cx, cy, cx, cy
+    end
+    local cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    local hw, hh = math.max((x1 - x0) / 2, minp / 2), math.max((y1 - y0) / 2, minp / 2)
+    return cx - hw, cy - hh, cx + hw, cy + hh
+end
+
+-- Something you cannot see on screen (needs an outline to be tappable)
+local function isInvisible(item)
+    local w, label = item.widget, item.label
+    if ALWAYS_INVIS[label] then return true end
+    if w.shown == false then return true end
+    local tt = tintTargetOf(w)
+    if tt and tt.inst and tt.inst.ImageWidget and tt.inst.ImageWidget.GetTint then
+        local ok, r, g, b, a = pcall(function() return tt.inst.ImageWidget:GetTint() end)
+        if ok and type(a) == "number" and a < .08 then return true end
+    end
+    return false
+end
+
+local OUT_INVIS = { .45, .92, 1, .95 }
+
+-- A 4-line rectangle drawn on the placer screen's overlay (pixel rectangle -> overlay local space)
+local function outlineBox(self, key, x0, y0, x1, y1, col, thick)
+    local ol = self.ol
+    if not ol then return end
+    local o = self.boxes[key]
+    if not o then
+        o = {}
+        for i = 1, 4 do
+            local im = ol:AddChild(Image("images/global.xml", "square.tex"))
+            im:SetClickable(false)
+            o[i] = im
+        end
+        self.boxes[key] = o
+    end
+    local ow = safe(function() return ol:GetWorldPosition() end)
+    local k = wscale(ol)
+    local ox, oy = ow and ow.x or 0, ow and ow.y or 0
+    local function put(im, cx, cy, w, h)
+        im:SetTint(col[1], col[2], col[3], col[4] or 1)
+        im:ScaleToSize(w / k, h / k)
+        im:SetPosition((cx - ox) / k, (cy - oy) / k)
+        im:Show()
+    end
+    local w, h = x1 - x0, y1 - y0
+    put(o[1], (x0 + x1) / 2, y1, w + thick, thick)
+    put(o[2], (x0 + x1) / 2, y0, w + thick, thick)
+    put(o[3], x0, (y0 + y1) / 2, thick, h)
+    put(o[4], x1, (y0 + y1) / 2, thick, h)
+end
+
+local function hideBoxes(self, keep)
+    for key, o in pairs(self.boxes or {}) do
+        if not keep[key] then
+            for i = 1, 4 do safe(function() o[i]:Hide() end) end
+        end
+    end
+end
+
 ---------------------------------------------------------------- mw_macro inject
 -- The coordinates live ONLY in mw_bp_pos. mw_macro gets exactly one single-line apply snippet that
 -- reads that file at run time. This function never adds a second copy: it recognises the existing
@@ -731,12 +873,15 @@ end
 ---------------------------------------------------------------- screen
 local BP = Class(Screen, function(self)
     Screen._ctor(self, "MWButtonPlacer")
+    for k in pairs(PANEL_CTRL) do PANEL_CTRL[k] = nil end
     rawset(_G, "MW_BP_SCREEN", self)
     self.chatOn = false
     self.chatScreen = nil
     self.targets = collect({ includeChat = false })
     self.index = 1
     self.stepIndex = 4
+    self.ol = self:AddChild(Widget("outlines"))
+    self.boxes, self.tap = {}, {}
     self.root = self:AddChild(Widget("root"))
     self.root:SetVAnchor(ANCHOR_MIDDLE)
     self.root:SetHAnchor(ANCHOR_MIDDLE)
@@ -751,9 +896,8 @@ local BP = Class(Screen, function(self)
     mkBox(self.root, 0, 210, 574, 58, .62)
     self.title = mkText(self.root, 0, 210, 26, "BUTTON PLACER  ·  DRAG HERE", 520, UICOLOURS.GOLD_SELECTED, HEADERFONT)
 
-    mkBtn(self.root, -155, 150, 52, 44, "<", function() self:Select(-1) end)
-    self.name = mkText(self.root, 0, 150, 18, "Scanning...", 240, { .94, .96, 1, 1 })
-    mkBtn(self.root, 155, 150, 52, 44, ">", function() self:Select(1) end)
+    self.name = mkText(self.root, 0, 150, 19, "Scanning...", 420, { .94, .96, 1, 1 })
+    self.tapHint = mkText(self.root, 0, 118, 15, "Tap a button / badge on screen to select it  ·  cyan box = invisible  ·  empty panel space is see-through", 540, { .62, .86, .95, 1 })
 
     mkBtn(self.root, -135, 85, 64, 44, "-", function() self:ChangeStep(-1) end)
     self.stepText = mkText(self.root, 0, 85, 22, "Step: 25 px", 190, { 1, .88, .55, 1 })
@@ -784,19 +928,33 @@ local BP = Class(Screen, function(self)
     end, { .22, .30, .40, 1 })
 
     -- Size slider (right side, vertical). Sizes are saved like positions (mw_bp_scale) and re-applied at startup.
-    self.sl = { x = 258, y = -10, h = 220 }
+    self.sl = { x = 258, y = -20, h = 170 }
+    self.slOneY = -190 -- where the 1x button sits (uiScale measures against it)
     self.slTrack = mkBox(self.root, self.sl.x, self.sl.y, 10, self.sl.h, .85)
     local mid = mkBox(self.root, self.sl.x, self.sl.y, 28, 2, .95)
     safe(function() mid:SetTint(UICOLOURS.GOLD[1], UICOLOURS.GOLD[2], UICOLOURS.GOLD[3], .9) end)
     self.slHandle = self.root:AddChild(Image("images/global.xml", "square.tex"))
     self.slHandle:ScaleToSize(22, 12)
+    self.slHandle:SetClickable(false)
+    self.slTrack:SetClickable(false)
+    mid:SetClickable(false)
     -- solid gold/yellow so it reads clearly on the dark track
     self.slHandle:SetTint(1, .82, .18, 1)
     for i, ch in ipairs({ "S", "I", "Z", "E" }) do
         mkText(self.root, 222, self.sl.y + 39 - (i - 1) * 26, 20, ch, 30, UICOLOURS.GOLD_SELECTED, HEADERFONT)
     end
-    self.slVal = mkText(self.root, self.sl.x, self.sl.y + self.sl.h / 2 + 12, 17, "x1.00", 90, { 1, .88, .55, 1 })
-    self.slOne = mkBtn(self.root, self.sl.x, self.sl.y - self.sl.h / 2 - 30, 70, 34, "1x", function() self:SetSizeMult(1) end, { .22, .30, .40, 1 })
+    -- The thumb is only a read-out. Size is changed with the hold-to-repeat arrows at the ends of the line.
+    local SZ_STEP = 1.025
+    mkHoldBtn(self.root, self.sl.x, self.sl.y + self.sl.h / 2 + 28, 56, 40, "▲", function()
+        local m = self:SizeMult()
+        if m then self:SetSizeMult(m * SZ_STEP) end
+    end, { .22, .34, .42, 1 }, 0.06)
+    mkHoldBtn(self.root, self.sl.x, self.sl.y - self.sl.h / 2 - 28, 56, 40, "▼", function()
+        local m = self:SizeMult()
+        if m then self:SetSizeMult(m / SZ_STEP) end
+    end, { .22, .34, .42, 1 }, 0.06)
+    self.slVal = mkText(self.root, self.sl.x, self.sl.y - self.sl.h / 2 - 62, 17, "x1.00", 90, { 1, .88, .55, 1 })
+    self.slOne = mkBtn(self.root, self.sl.x, self.slOneY, 70, 34, "1x", function() self:SetSizeMult(1) end, { .22, .30, .40, 1 })
 
     self.dragState = {}
     -- Touch coords: pixels, origin bottom-left (finger up = larger y) — same model as the working list scroller.
@@ -819,7 +977,7 @@ local BP = Class(Screen, function(self)
         local hi = math.max(cand, math.min(W / 1280, H / 720) * fit)
         local a, b = self.slTrack and wpos(self.slTrack), self.slOne and wpos(self.slOne)
         if a and b and a.y and b.y then
-            local kk = math.abs(a.y - b.y) / (self.sl.h / 2 + 30)
+            local kk = math.abs(a.y - b.y) / (self.sl.y - self.slOneY)
             if kk >= lo * .6 and kk <= hi * 1.4 then return kk, W, H, a end
         end
         return cand, W, H, nil
@@ -869,22 +1027,44 @@ local BP = Class(Screen, function(self)
     self.clearDrag = function()
         for k in pairs(self.dragState) do self.dragState[k] = nil end
     end
+    -- The whole panel (never selects what is underneath it) and its name row (fallback: tap = next button)
+    local function inPanel(x, y)
+        local cx, cy, k = toScreen(0, -55)
+        return math.abs(x - cx) <= 300 * k and math.abs(y - cy) <= 317 * k
+    end
+    local function inNameRow(x, y)
+        local cx, cy, k = toScreen(0, 150)
+        return math.abs(x - cx) <= 210 * k and math.abs(y - cy) <= 24 * k
+    end
+    -- A touch on a real panel control (button, title, slider) is never a map tap
+    local function onControl(x, y)
+        if inTitle(x, y) then return true end
+        for _, r in ipairs(PANEL_CTRL) do
+            local cx, cy, k = toScreen(r.x, r.y)
+            if math.abs(x - cx) <= r.w * k / 2 + 10 and math.abs(y - cy) <= r.h * k / 2 + 10 then return true end
+        end
+        return false
+    end
     self.touchHandlers = {
         TheInput:AddTouchStartHandler(function(i, x, y)
             -- drop any stale drag for this finger (missed touch-end can brick the slider)
             self.dragState[i] = nil
+            self.tap[i] = nil
+            if inPanel(x, y) and inNameRow(x, y) and not inTitle(x, y) then
+                self.tap[i] = { x = x, y = y, t = GetTime(), name = true }
+            elseif not inPanel(x, y) or not onControl(x, y) then
+                self.tap[i] = { x = x, y = y, t = GetTime() }
+            end
             if inTitle(x, y) then
                 local rp = self.root:GetPosition()
                 local k = uiScale()
                 self.dragState[i] = { x = x, y = y, rx = rp.x, ry = rp.y, k = k }
                 return
             end
-            if inSlider(x, y) and self:Current() then
-                self.dragState[i] = { slider = true }
-                self.dragSlider(x, y)
-            end
         end),
         TheInput:AddTouchMoveHandler(function(i, x, y)
+            local tp = self.tap[i]
+            if tp and (math.abs(x - tp.x) + math.abs(y - tp.y)) > 28 then self.tap[i] = nil end
             local d = self.dragState[i]
             if not d then return end
             if d.slider then
@@ -896,8 +1076,20 @@ local BP = Class(Screen, function(self)
             local dx, dy = x - d.x, y - d.y
             self.root:SetPosition(d.rx + dx / math.max(.01, k), d.ry + dy / math.max(.01, k))
         end),
-        TheInput:AddTouchEndHandler(function(i) self.dragState[i] = nil end),
+        TheInput:AddTouchEndHandler(function(i, x, y)
+            self.dragState[i] = nil
+            local tp = self.tap[i]
+            self.tap[i] = nil
+            if tp and GetTime() - tp.t < .7 then
+                if tp.name then safe(function() self:Select(1) end)
+                else safe(function() self:PickAt(tp.x, tp.y) end) end
+            end
+        end),
     }
+
+    if self.inst then
+        self.inst:DoPeriodicTask(.3, function() safe(function() self:RefreshOutlines() end) end)
+    end
 
     loadPos(function()
         safe(function() MW_ApplyPos() end)
@@ -1136,6 +1328,41 @@ function BP:ToggleChat()
     end
 end
 
+-- Tap on screen: choose the smallest target whose finger-sized box contains the point
+function BP:PickAt(x, y)
+    local best, bi, ba
+    for i, item in ipairs(self.targets or {}) do
+        local x0, y0, x1, y1 = tapRect(item)
+        local pad = 14 -- a little forgiveness for fingertips
+        if x0 and x >= x0 - pad and x <= x1 + pad and y >= y0 - pad and y <= y1 + pad then
+            local a = (x1 - x0) * (y1 - y0)
+            if not ba or a < ba then best, bi, ba = item, i, a end
+        end
+    end
+    if not best then return end
+    if self.clearDrag then self.clearDrag() end
+    self.index = bi
+    self:Update()
+end
+
+-- Cyan outline for invisible targets, orange outline for the selected one
+function BP:RefreshOutlines()
+    if not self.ol then return end
+    local keep = {}
+    local cur = self:Current()
+    for _, item in ipairs(self.targets or {}) do
+        local sel = (item == cur)
+        if sel or isInvisible(item) then
+            local x0, y0, x1, y1 = tapRect(item)
+            if x0 then
+                outlineBox(self, item.label, x0, y0, x1, y1, sel and ORANGE or OUT_INVIS, sel and 3 or 2)
+                keep[item.label] = true
+            end
+        end
+    end
+    hideBoxes(self, keep)
+end
+
 function BP:Select(delta)
     -- drop any in-progress slider/panel drag so size does not jump on the newly selected button
     if self.clearDrag then self.clearDrag() end
@@ -1286,6 +1513,7 @@ function BP:Update()
         self.name:SetString("No HUD buttons found")
         self.posText:SetString("Run button commands first, then Rescan.")
         self.hintText:SetString("")
+        safe(function() self:RefreshOutlines() end)
         return
     end
 
@@ -1313,6 +1541,7 @@ function BP:Update()
         self.posText:SetString("Widget is no longer available. Tap Rescan.")
         self.hintText:SetString("")
     end
+    safe(function() self:RefreshOutlines() end)
 end
 
 function BP:OnControl(control, down)

@@ -738,55 +738,55 @@
     ]
   },
   {
-    "id": "clip-mxi9dtih-fybcb",
+    "id": "clip-mxmojqcz-hnc5e",
     "number": "20",
     "label": "MINIMAP CONTROLS",
     "description": "Reposition the minimap with the button placer. The virtual stick will not work until the zoom/control part is installed.",
     "parts": [
       {
-        "id": "part-mxi9dtih-2u2st",
+        "id": "part-mxmojqcz-sbquq",
         "label": "Create the minimap and virtual-stick controls",
         "mode": "local",
         "text": "local P=ThePlayer;local C=P.HUD.controls;local M=TheWorld.minimap.MiniMap;if C.mm then C.mm:Kill()end;if C.mt then C.mt:Cancel()end;local im=require[[widgets/image]]();local T=C.topleft_root;C.mm=T:AddChild(im);im:SetClickable(false);im.inst.ImageWidget:SetTextureHandle(M:GetTextureHandle());im.inst.ImageWidget:SetBlendMode(BLENDMODE.Additive);local W,H=TheSim:GetScreenSize();local w=T:GetWorldPosition();local k=T:GetWorldScale().x;local a,b=im:GetSize();a=a>0 and a or W;b=b>0 and b or H;local s=H*.3/(b*k);im:SetScale(s);im:SetPosition((W*.15-w.x)/k,(H*.85-w.y)/k);im:MoveToBack();C.mt=P:DoPeriodicTask(.4,function()local o=P.HUD:IsMapScreenOpen();if not o and not M:IsVisible()then M:ToggleVisibility()end;if o then im:Hide()else im:Show()end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-lnitx",
+        "id": "part-mxmojqcz-u3c67",
         "label": "Alternative Circular Map option",
         "mode": "local",
-        "text": "function MW_MC() local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap if C.mm then C.mm:Kill() end local T=C.topleft_root local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x local Wd,Im=require[[widgets/widget]],require[[widgets/image]] local G=T:AddChild(Wd([[mm]])) C.mm=G G.R={} G:MoveToBack() G:SetPosition((W*0.0771-w.x)/k,(H*0.8269-w.y)/k) local p=math.max(3,math.floor(H/180+.5)) local N=math.floor(H*.3/p) local r,b,ov=N*p/2,0,4 for i=0,N-1 do local y=-r+i*p local m=y+p/2 local x=math.sqrt(math.max(0,r*r-m*m)) local c=G:AddChild(Wd()) c:SetScissor((-x)/k,(y-ov/2)/k,(2*x)/k,(p+ov)/k) local im=c:AddChild(Im()) c.im=im G.R[i+1]=c im:SetClickable(false) im.inst.ImageWidget:SetTextureHandle(M:GetTextureHandle()) im.inst.ImageWidget:SetBlendMode(BLENDMODE.Additive) if b==0 then local _,q=im:GetSize() b=q>0 and q or H end im:SetScale(N*p/k/b) end end MW_MC()--M",
+        "text": "function MW_MC() local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap if C.mm then C.mm:Kill() end local T=C.topleft_root local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x local Wd,Im,U=require[[widgets/widget]],require[[widgets/image]],require[[widgets/uianim]] local G=T:AddChild(Wd([[mm]])) C.mm=G G.R={} G:MoveToBack() G:SetPosition((W*.0771-w.x)/k,(H*.8269-w.y)/k) local p=math.max(3,math.floor(H/180+.5)) local N=math.floor(H*.3/p) local r,b,ov=N*p/2,0,4 for i=0,N-1 do local y=-r+i*p local m=y+p/2 local x=math.sqrt(math.max(0,r*r-m*m)) local c=G:AddChild(Wd()) c:SetScissor((-x)/k,(y-ov/2)/k,(2*x)/k,(p+ov)/k) local im=c:AddChild(Im()) c.im=im G.R[i+1]=c im:SetClickable(false) im.inst.ImageWidget:SetTextureHandle(M:GetTextureHandle()) im.inst.ImageWidget:SetBlendMode(BLENDMODE.Additive) if b==0 then local _,q=im:GetSize() b=q>0 and q or H end im:SetScale(N*p/k/b) end local s=N*p/k/1850 for i=0,1 do local A=G:AddChild(U()) local a=A:GetAnimState() a:SetBank([[firefighter_placement]]) a:SetBuild([[firefighter_placement]]) a:PlayAnimation([[idle]],true) a:SetLightOverride(1) a:SetAddColour(0,0,0,0) a:SetMultColour(.42,.30,.20,1) A:SetScale(s) A:SetRotation(i*4) A:SetClickable(false) end end MW_MC() --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-kp8pa",
+        "id": "part-mxmojqcz-q8dqs",
         "label": "Connect the virtual stick to minimap zoom and map positioning",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap local s=C.virtualstick s.IsTouchPositionOnStick=function(a,x,y) local b=a.bg:GetWorldPosition() local dx,dy=x-b.x,y-b.y return math.sqrt(dx*dx+dy*dy)<=200*(a:GetWorldScale().x/a:GetLooseScale()) end if C.mt then C.mt:Cancel() C.mt=nil end if P._mmw then P._mmw:Cancel() end if not M:IsVisible() then M:ToggleVisibility() end M:ResetOffset() P._mmW=function(r) if ThePlayer~=P or not P.HUD then if P._mmw then P._mmw:Cancel() P._mmw=nil end return end local o=P.HUD:IsMapScreenOpen() if not o and not P._mmo and not M:IsVisible() then M:ToggleVisibility() end local g=C.mm if g then local v=not(o or P._mmo) if g.shown~=v then if v then g:Show() else g:Hide() end end end if r and not o then M:ResetOffset() end end P._mmw=P:DoPeriodicTask(.4,function() P._mmW() end) --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-lricv",
+        "id": "part-mxmojqcz-gl082",
         "label": "Re-center on map close",
         "mode": "local",
         "text": "local P=ThePlayer local F=TheFrontEnd local Po=F._mmPo or F.PopScreen local Pu=F._mmPu or F.PushScreen F._mmPo=Po F._mmPu=Pu F.PopScreen=function(f,sc,...) local t=sc or f:GetActiveScreen() local m=t and t.name==[[MapScreen]] local r=Po(f,sc,...) if m and P._mmW then P:DoTaskInTime(.1,function() if P._mmW then P._mmW(1) end end) end return r end F.PushScreen=function(f,sc,...) local r=Pu(f,sc,...) if sc and sc.name==[[MapScreen]] and P._mmW then P._mmW() end return r end if P._mmW then P:DoTaskInTime(.1,function() if P._mmW then P._mmW(1) end end) end --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-ap402",
+        "id": "part-mxmojqcz-tutlt",
         "label": "Add the brain-badge minimap Toggle | You can pinch zoom again while minimap hidden",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap local b=C.status.brain b._oc=b._oc or b.OnControl P._mmt=function() if not C.mm or not P._mmW then return end local T=GetTime() if P._mmz and T-P._mmz<.4 then return end P._mmz=T if P._mmo then P._mmo=nil b:SetFadeAlpha(1) if not P._mmw then P._mmw=P:DoPeriodicTask(.4,function() P._mmW() end) end P._mmW() ChatHistory:SendCommandResponse([[minimap on]]) else P._mmo=true b:SetFadeAlpha(.4) C.mm:Hide() if not P.HUD:IsMapScreenOpen() and M:IsVisible() then M:ToggleVisibility() end ChatHistory:SendCommandResponse([[minimap off]]) end end b.OnControl=function(s,c,d) if (c==CONTROL_ACCEPT or c==CONTROL_PRIMARY) and not d then P._mmt() return true end return s._oc(s,c,d) end --M",
+        "text": "local P=ThePlayer local C=P.HUD.controls local M=TheWorld.minimap.MiniMap local b=C.status.brain b._oc=b._oc or b.OnControl P._mmt=function() if not C.mm or not P._mmW then return end local T=GetTime() if P._mmz and T-P._mmz<.4 then return end P._mmz=T if P._mmo then P._mmo=nil if not P._mmw then P._mmw=P:DoPeriodicTask(.4,function() P._mmW() end) end P._mmW() else P._mmo=true C.mm:Hide() if not P.HUD:IsMapScreenOpen() and M:IsVisible() then M:ToggleVisibility() end end end b.OnControl=function(s,c,d) if (c==CONTROL_ACCEPT or c==CONTROL_PRIMARY) and not d then P._mmt() return true end return s._oc(s,c,d) end --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-p9s1c",
+        "id": "part-mxmojqcz-d8z66",
         "label": "Optional minimap fade and remove button backgrounds",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls local p=C.craftingmenu and C.craftingmenu.pinbar or {} local function F(w) local s=tostring(w.texture) if s:find([[banner]]) then w:Hide() elseif (s:find([[crafting_tab]]) or s:find([[page_bg]])) and w.SetTint then w:SetTint(1,1,1,0) end for c in pairs(w.children) do F(c) end end local function G(t) if t then t:SetFadeAlpha(.5) F(t) end end G(C.map_notification) G(C.chat_notification) G(C.burger_notification) G(p.open_menu_button) G(p.open_quickcraft_button) --M",
         "placer": false
       },
       {
-        "id": "part-mxi9dtih-3fifz",
+        "id": "part-mxmojqcz-z3ign",
         "label": "Optional minimap opacity styling",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls local G=C.mm local Im=require[[widgets/image]] local H=select(2,TheSim:GetScreenSize()) local D=H*.3/C.topleft_root:GetWorldScale().x for _,c in ipairs(G.R) do local m=c.im c:RemoveChild(m) local g=c:AddChild(Im([[images/hud.xml]],[[map.tex]])) g.inst.ImageWidget:SetBlendMode(BLENDMODE.Premultiplied) g:ScaleToSize(D*1.3,D*1.3) g:SetClickable(false) c:AddChild(m) end --M",
@@ -857,26 +857,26 @@
     ]
   },
   {
-    "id": "group-23",
+    "id": "clip-mxpe4rne-du5uz",
     "number": "23",
     "label": "ALIGNMENT TOGGLE",
     "parts": [
       {
-        "id": "part-76",
+        "id": "part-mxpe4rne-kjkpq",
         "label": "Read and toggle the current placement-alignment setting",
         "mode": "local",
-        "text": "MW_AL={} function MW_AL.ix() local v=Profile:GetAxisAlignedPlacementIntervals() for i,o in ipairs(AXISALIGNMENT_VALUES) do if o.data==v then return i end end return 1 end function MW_AL.lb() return tostring(AXISALIGNMENT_VALUES[MW_AL.ix()].text) end function MW_AL.go(d) local V=AXISALIGNMENT_VALUES local v=V[math.max(1,math.min(#V,MW_AL.ix()+d))].data Profile:SetAxisAlignedPlacementIntervals(v) TUNING.AXISALIGNEDPLACEMENT_INTERVALS=v ThePlayer:PushEvent([[refreshaxisalignedplacementintervals]]) Profile:Save(function() end) end function MW_AL.mk(n,s,d) local C=ThePlayer.HUD.controls if C[n] then C[n]:Kill() end local b=C:AddChild(require[[widgets/imagebutton]]([[images/global_redux.xml]],[[arrow2_]]..s..[[.tex]],[[arrow2_]]..s..[[_over.tex]],[[arrow2_]]..s..[[_disabled.tex]],[[arrow2_]]..s..[[_down.tex]])) C[n]=b b:SetOnClick(function() MW_AL.go(d) end) b:Hide() return b end --M",
+        "text": "MW_AL={} function MW_AL.ix() local v=Profile:GetAxisAlignedPlacementIntervals() for i,o in ipairs(AXISALIGNMENT_VALUES) do if o.data==v then return i end end return 1 end function MW_AL.lb() return tostring(AXISALIGNMENT_VALUES[MW_AL.ix()].text) end function MW_AL.go(d) local V=AXISALIGNMENT_VALUES local v=V[math.max(1,math.min(#V,MW_AL.ix()+d))].data Profile:SetAxisAlignedPlacementIntervals(v) TUNING.AXISALIGNEDPLACEMENT_INTERVALS=v ThePlayer:PushEvent([[refreshaxisalignedplacementintervals]]) Profile:Save(function() end) end function MW_AL.mk(s,d) local b=require[[widgets/imagebutton]]([[images/global_redux.xml]],[[arrow2_]]..s..[[.tex]],[[arrow2_]]..s..[[_over.tex]],[[arrow2_]]..s..[[_disabled.tex]],[[arrow2_]]..s..[[_down.tex]]) b:SetOnClick(function() MW_AL.go(d) end) return b end --M",
         "placer": false
       },
       {
-        "id": "part-77",
-        "label": "Create the on-screen alignment controls",
+        "id": "part-mxpe4rne-73v1v",
+        "label": "Create the on-screen alignment controls (one movable group)",
         "mode": "local",
-        "text": "local Tx=require[[widgets/text]] local P=ThePlayer local C=P.HUD.controls local W,H=TheSim:GetScreenSize() local w=C:GetWorldPosition() local k=C:GetScale().x local b1,b2=MW_AL.mk([[alb]],[[left]],-1),MW_AL.mk([[alt]],[[right]],1) if C.alx then C.alx:Kill() end local t=C:AddChild(Tx(UIFONT,18,([[]]))) C.alx=t t:Hide() b1:SetPosition((1.025*H-w.x)/k,(0.262*H-w.y)/k) t:SetPosition((1.1111*H-w.x)/k,(0.263*H-w.y)/k) b2:SetPosition((W-1.0278*H-w.x)/k,(0.2639*H-w.y)/k) P._al={b1,b2,t} local ap=rawget(_G,[[MW_ApplyPos]]) if ap then pcall(ap) end local pc=P.components.playercontroller if P._alt then P._alt:Cancel() end P._alt=P:DoPeriodicTask(.2,function() if rawget(_G,[[MW_BP_SCREEN]]) or pc.placer or pc.deployplacer then t:SetString(MW_AL.lb()) b1:Show() b2:Show() t:Show() else b1:Hide() b2:Hide() t:Hide() end end) --M",
+        "text": "local Tx=require[[widgets/text]] local Wd=require[[widgets/widget]] local P=ThePlayer local C=P.HUD.controls local W,H=TheSim:GetScreenSize() local w=C:GetWorldPosition() local k=C:GetScale().x for _,n in ipairs({[[alb]],[[alt]],[[alx]]}) do if C[n] then pcall(function() C[n]:Kill() end) C[n]=nil end end local old=P._al if type(old)==[[table]] then if type(old.Kill)==[[function]] then pcall(function() old:Kill() end) else for _,v in pairs(old) do if type(v)==[[table]] and type(v.Kill)==[[function]] then pcall(function() v:Kill() end) end end end end local ox,oy=(1.1111*H-w.x)/k,(0.263*H-w.y)/k local g=C:AddChild(Wd([[MW_alg]])) g:SetPosition(ox,oy) local b1,b2=MW_AL.mk([[left]],-1),MW_AL.mk([[right]],1) g:AddChild(b1) g:AddChild(b2) local t=g:AddChild(Tx(UIFONT,18,MW_AL.lb())) local d0=0.0861*H/k b1:SetPosition(-d0,0) b2:SetPosition(d0,0) t:SetPosition(0,0) g:Hide() P._al=g local ap=rawget(_G,[[MW_ApplyPos]]) if ap then pcall(ap) end local pc=P.components.playercontroller if P._alt then P._alt:Cancel() end P._alt=P:DoPeriodicTask(.2,function() if rawget(_G,[[MW_BP_SCREEN]]) or pc.placer or pc.deployplacer then t:SetString(MW_AL.lb()) local ok,tw=pcall(function() return (t:GetRegionSize()) end) local ok2,bw=pcall(function() return (b1.image:GetSize()) end) if ok and ok2 and tw and bw then local d=tw/2+bw/2+0.012*H/k b1:SetPosition(-d,0) b2:SetPosition(d,0) end g:Show() else g:Hide() end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxlqubo0-irnpk",
+        "id": "part-mxpe4rne-8mgik",
         "label": "Optional Show tile grid",
         "mode": "local",
         "text": "local P=ThePlayer local function clr() if P._tg then for _,v in pairs(P._tg) do if v and v:IsValid() then v:Remove() end end P._tg=nil end end if P._tgt then P._tgt:Cancel() P._tgt=nil end clr() P._tgt=P:DoPeriodicTask(.25,function() local pc=P.components.playercontroller if not(pc and (pc.placer or pc.deployplacer or pc.terraformer)) then clr() return end local map=TheWorld.Map local x,_,z=P.Transform:GetWorldPosition() local tx,tz=map:GetTileCoordsAtPoint(x,0,z) P._tg=P._tg or {} local seen={} local R=7 for dx=-R,R do for dz=-R,R do local kx,kz=tx+dx,tz+dz local key=kx..[[,]]..kz seen[key]=true if not P._tg[key] then local cx,cy,cz=map:GetTileCenterPoint(kx,kz) if cx then local g=SpawnPrefab([[tile_outline]]) if g then g.Transform:SetPosition(cx,0,cz) P._tg[key]=g end end end end end for k,v in pairs(P._tg) do if not seen[k] then if v and v:IsValid() then v:Remove() end P._tg[k]=nil end end end) --M",
@@ -1325,6 +1325,19 @@
     ]
   },
   {
+    "id": "clip-mxmn0vza-0l8i3",
+    "number": "M11",
+    "label": "FADED BUTTONS",
+    "parts": [
+      {
+        "id": "part-mxmn0vza-992pf",
+        "mode": "local",
+        "text": "local P=ThePlayer local C=P.HUD.controls local a,q=.5,.35 local S=C.status local function F(w) if not w then return end pcall(function() if w.GetAnimState then local A=w:GetAnimState() local o=w._fo if not o then local r,g,b,l=A:GetMultColour() if r then o={r,g,b,l} w._fo=o end end if o then A:SetMultColour(o[1]*a,o[2]*a,o[3]*a,o[4]*a) end end end) pcall(function() if w.SetFadeAlpha then w:SetFadeAlpha(a,true) end end) for c in pairs(w.children or {}) do F(c) end end if S then F(S.stomach) F(S.heart) F(S.brain) end local function walk(w,d) if d>9 then return end for c in pairs(w.children or {}) do if tostring(c.name)==[[ActionControls]] then for b in pairs(c.children) do if b.name==[[BUTTON]] then for im in pairs(b.children) do if im.SetTint then im._fd=im._fd or im.SetTint im.SetTint=function(s,r,g,bl,al) return s._fd(s,r,g,bl,(al or 1)*q) end pcall(im.SetTint,im,1,1,1,1) end end end end else walk(c,d+1) end end end walk(P.HUD,0) --M",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-113",
     "number": "T1",
     "label": "GODMODE AND FREE CRAFTING",
@@ -1416,6 +1429,19 @@
         "label": "P> hook: announcer + chat",
         "mode": "local",
         "text": "function MW_PB(t) local P=ThePlayer if not P then return end P._ab=(P._ab and P._ab..[[ ; ]] or [[]])..t if P._at then P._at:Cancel() end P._at=P:DoTaskInTime(.6,function() local s=P._ab P._ab=nil MW_P(s,nil,true) end) end local a=rawget(_G,[[MW_AN]]) or Networking_Announcement MW_AN=a Networking_Announcement=function(m,...) a(m,...) if type(m)==[[string]] and m:sub(1,2)==[[P>]] then MW_PB(m:sub(3)) end end local s=rawget(_G,[[MW_SY]]) or Networking_Say MW_SY=s Networking_Say=function(g,u,n,p,m,...) s(g,u,n,p,m,...) if type(m)==[[string]] and m:sub(1,2)==[[P>]] then MW_PB(m:sub(3)) end end --M",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-mxo79ado-vy5lc",
+    "number": "T6",
+    "label": "REVEAL MAP FOR ALL PLAYERS",
+    "parts": [
+      {
+        "id": "part-mxo79ado-tgvgo",
+        "mode": "remote",
+        "text": "for k,v in pairs(AllPlayers) do for x=-1600,1600,35 do for y=-1600,1600,35 do v.player_classified.MapExplorer:RevealArea(x,0,y) end end end --RUN",
         "placer": false
       }
     ]

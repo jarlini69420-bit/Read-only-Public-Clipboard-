@@ -328,5 +328,25 @@
     "id": "mxmhaernchvk",
     "text": "Updated (22)(27) to use the same ring as flingo ring. Delete, reinstall, use advanced mode to removed residual lines(red misses that don't say placer), use the miss filter to find them instantly",
     "ts": 1797204722243
+  },
+  {
+    "id": "mxmn28ntqvan",
+    "text": "Added (M11) Fade badges and buttons",
+    "ts": 1797214418777
+  },
+  {
+    "id": "mxo6rl0owqmv",
+    "text": "Updated (20) Placed 2 flingo rings around the circular map for... reasons",
+    "ts": 1797307980072
+  },
+  {
+    "id": "mxpf46mbfmx4",
+    "text": "Updated Btnplacer to touch and select instead of the arrow keys. Broke rhe size slider to do it so now resize is now controlled by its new arrow up and down btns, can be held.",
+    "ts": 1797382471048
+  },
+  {
+    "id": "mxpf7iigh6sr",
+    "text": "Unified (23) Aligment toggle to one moveable group in Btnplacer, delete reinstall and delete misses using advanced. read below notifs for how",
+    "ts": 1797382626424
   }
 ]
