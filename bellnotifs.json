@@ -348,5 +348,10 @@
     "id": "mxpf7iigh6sr",
     "text": "Unified (23) Aligment toggle to one moveable group in Btnplacer, delete reinstall and delete misses using advanced. read below notifs for how",
     "ts": 1797382626424
+  },
+  {
+    "id": "mxsfevteqdwk",
+    "text": "Updated (33) Telepoof no longer requires host, automatically swaps the lazy explorer temporarily to perform the tp then swaps back the item you equipped before. ONGOING ISSUE: Cannot teleport while inside the atrium. I already contacted the devs and they're currently investigating",
+    "ts": 1797564368786
   }
 ]
