@@ -353,5 +353,15 @@
     "id": "mxsfevteqdwk",
     "text": "Updated (33) Telepoof no longer requires host, automatically swaps the lazy explorer temporarily to perform the tp then swaps back the item you equipped before. ONGOING ISSUE: Cannot teleport while inside the atrium. I already contacted the devs and they're currently investigating",
     "ts": 1797564368786
+  },
+  {
+    "id": "mxue7esjvuai",
+    "text": "Updated (12) Can now gather from ancient trees and lureplants",
+    "ts": 1797683272867
+  },
+  {
+    "id": "mxv0h9wwe484",
+    "text": "Updated (15) Farm Tiller to use grid placer textures and have a bigger area to tap, making it easier to till and changed the grid logic. The tilled ground will draw over the grid but its fine.",
+    "ts": 1797720684656
   }
 ]
