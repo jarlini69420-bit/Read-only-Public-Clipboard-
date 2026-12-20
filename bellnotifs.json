@@ -363,5 +363,15 @@
     "id": "mxv0h9wwe484",
     "text": "Updated (15) Farm Tiller to use grid placer textures and have a bigger area to tap, making it easier to till and changed the grid logic. The tilled ground will draw over the grid but its fine.",
     "ts": 1797720684656
+  },
+  {
+    "id": "mxvbxxh5s80j",
+    "text": "Updated (4) Bearger quotes now show up 15secs earlier. Added an optional boss indicator (uses player indicator design). The icons are still not sorted out, maybe left in that state but you'll know where the bosses are. Delete reinstall check below notifs for cleanup",
+    "ts": 1797739937465
+  },
+  {
+    "id": "mxvnf11zqy7z",
+    "text": "Updated (17) HP Bars to not rebuild bars every tick. Added optional mute with no bars for clients",
+    "ts": 1797759211031
   }
 ]
