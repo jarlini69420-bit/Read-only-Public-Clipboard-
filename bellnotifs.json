@@ -388,5 +388,10 @@
     "id": "mxy3qm2vebvs",
     "text": "Updated (12)(12B) to Client only. Be aware that lag still makes the pathing wonky but it'll finish it after walking past its target. On solo, it'll work fine To update, delete and reinstall 12, 12B. Use advanced then Miss filter. Delete all but the apply line",
     "ts": 1797907557703
+  },
+  {
+    "id": "mxy8mrkgrn7a",
+    "text": "Added (17) a new HP Bar command by Beyond! Old one is still there as (17B)",
+    "ts": 1797915776273
   }
 ]
