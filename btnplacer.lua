@@ -636,11 +636,12 @@ local function applyHighlight(self, item)
     local tt = tintTargetOf(w)
     if tt then
         h.tintTarget = tt
-        -- Remember prior tint roughly
+        -- Remember the real colour, so restoring never adds a background
         if ALWAYS_INVIS[label] then
             h.origTint = { 1, 1, 1, 0.02 }
         else
-            h.origTint = ORIG_TINT[label] or { 1, 1, 1, 0.5 }
+            local r, g, b, a = safe(function() return tt.inst.ImageWidget:GetTint() end)
+            h.origTint = (a and { r, g, b, a }) or tt.tint or w.imagenormalcolour or { 1, 1, 1, 1 }
         end
         safe(function() tt:SetTint(ORANGE[1], ORANGE[2], ORANGE[3], 1) end)
     end

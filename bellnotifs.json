@@ -403,5 +403,15 @@
     "id": "mxyh2b559dd0",
     "text": "Updated (3) Swap button to buttons. Two more optional additional buttons. Make sure to check adanced miss filters to delete the old swap cmd line. Move them with placer, dw about the grey fill placer adds. It'll be gone on swap or on macro rerun",
     "ts": 1797929938410
+  },
+  {
+    "id": "mxyj2ssypqld",
+    "text": "Updated (0)'s Button Placer removed the function that assumes all buttons have a bg and temp fills them with bg",
+    "ts": 1797933320530
+  },
+  {
+    "id": "mxyl91z0oz38",
+    "text": "Fixed (17) Crash after hitting a moonblind bird. Added an Alternative behavior, only show big red bar if Boss/treeguard is agrod to player",
+    "ts": 1797936971580
   }
 ]
