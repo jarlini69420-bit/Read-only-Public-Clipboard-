@@ -47,14 +47,29 @@
     ]
   },
   {
-    "id": "clip-3",
+    "id": "clip-mxyfw19c-djguc",
     "number": "3",
-    "label": "QUICK SWAP BUTTON",
+    "label": "QUICK SWAP BUTTONS - BEYOND",
     "parts": [
       {
-        "id": "part-3",
+        "id": "part-mxyfw19c-iwul3",
+        "label": "Button One",
         "mode": "local",
-        "text": "local IB=require([[widgets/imagebutton]]) local Im=require([[widgets/image]]) local P=ThePlayer local V=P.replica.inventory local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k=c:GetScale().x local w=c:GetWorldPosition() if P._qb then P._qb:Kill() end local function pick() local it=V:GetItems() for i=V:GetNumSlots(),1,-1 do local x=it[i] if x and x.replica.equippable then return x end end end local t=[[equip_slot.tex]] local b=c:AddChild(IB([[images/hud.xml]],t,t,t)) b:SetPosition((W-0.3333*H-w.x)/k,(0.2685*H-w.y)/k) b:SetScale(1) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local o={} for _,d in ipairs({{-6,0},{6,0},{0,-6},{0,6},{-6,-6},{6,-6},{-6,6},{6,6}}) do local m=b:AddChild(Im([[images/hud.xml]],t)) m:SetClickable(false) m:SetPosition(d[1],d[2]) m:SetTint(1,.55,.1,.5) m:Hide() table.insert(o,m) end local ic=b:AddChild(Im([[images/hud.xml]],t)) ic:SetClickable(false) ic:Hide() local function u() pcall(function() local x=pick() if x then local i=x.replica.inventoryitem local a,g=i:GetAtlas(),i:GetImage() for _,m in ipairs(o) do m:SetTexture(a,g) m:Show() end ic:SetTexture(a,g) ic:Show() else for _,m in ipairs(o) do m:Hide() end ic:Hide() end end) end u() b.inst:DoPeriodicTask(0.25,u) b:SetOnClick(function() local x=pick() if x then V:UseItemFromInvTile(x) end end) P._qb=b --M",
+        "text": "local IB=require(\"widgets/imagebutton\") local Im=require(\"widgets/image\") local P=ThePlayer local V=P.replica.inventory local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k=c:GetScale().x local w=c:GetWorldPosition() local R,key=1,\"_qb\" if P[key] then P[key]:Kill() end local function pick() local it,n=V:GetItems(),R for i=V:GetNumSlots(),1,-1 do local x=it[i] if x and x.replica.equippable then n=n-1 if n==0 then return x end end end end local t=\"equip_slot.tex\" local b=c:AddChild(IB(\"images/hud.xml\",t,t,t)) b:SetPosition((W-0.3333*H-w.x)/k-(R-1)*74,(0.2685*H-w.y)/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local s,th=64,3 local function mk(px,py,sw,sh) local m=b:AddChild(Im(\"images/global.xml\",\"square.tex\")) m:SetClickable(false) m:SetSize(sw,sh) m:SetPosition(px,py) m:SetTint(1,.55,.1,1) end mk(0,(s-th)/2,s,th) mk(0,-(s-th)/2,s,th) mk(-(s-th)/2,0,th,s) mk((s-th)/2,0,th,s) local ic=b:AddChild(Im(\"images/hud.xml\",t)) ic:SetClickable(false) local function u() pcall(function() local x=pick() if x then local i=x.replica.inventoryitem ic:SetTexture(i:GetAtlas(),i:GetImage()) b:Show() else b:Hide() end end) end u() b.inst:DoPeriodicTask(0.25,u) b:SetOnClick(function() pcall(function() local x=pick() if x and x:IsValid() then V:UseItemFromInvTile(x) end end) end) P[key]=b --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxyfw19c-5dwk5",
+        "label": "Optional QUICK SWAP BUTTON 2",
+        "mode": "local",
+        "text": "local IB=require(\"widgets/imagebutton\") local Im=require(\"widgets/image\") local P=ThePlayer local V=P.replica.inventory local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k=c:GetScale().x local w=c:GetWorldPosition() local R,key=2,\"_qb2\" if P[key] then P[key]:Kill() end local function pick() local it,n=V:GetItems(),R for i=V:GetNumSlots(),1,-1 do local x=it[i] if x and x.replica.equippable then n=n-1 if n==0 then return x end end end end local t=\"equip_slot.tex\" local b=c:AddChild(IB(\"images/hud.xml\",t,t,t)) b:SetPosition((W-0.3333*H-w.x)/k-(R-1)*74,(0.2685*H-w.y)/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local s,th=64,3 local function mk(px,py,sw,sh) local m=b:AddChild(Im(\"images/global.xml\",\"square.tex\")) m:SetClickable(false) m:SetSize(sw,sh) m:SetPosition(px,py) m:SetTint(1,.55,.1,1) end mk(0,(s-th)/2,s,th) mk(0,-(s-th)/2,s,th) mk(-(s-th)/2,0,th,s) mk((s-th)/2,0,th,s) local ic=b:AddChild(Im(\"images/hud.xml\",t)) ic:SetClickable(false) local function u() pcall(function() local x=pick() if x then local i=x.replica.inventoryitem ic:SetTexture(i:GetAtlas(),i:GetImage()) b:Show() else b:Hide() end end) end u() b.inst:DoPeriodicTask(0.25,u) b:SetOnClick(function() pcall(function() local x=pick() if x and x:IsValid() then V:UseItemFromInvTile(x) end end) end) P[key]=b --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxyfw19c-11vb7",
+        "label": "Optional QUICK SWAP BUTTON 3",
+        "mode": "local",
+        "text": "local IB=require(\"widgets/imagebutton\") local Im=require(\"widgets/image\") local P=ThePlayer local V=P.replica.inventory local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k=c:GetScale().x local w=c:GetWorldPosition() local R,key=3,\"_qb3\" if P[key] then P[key]:Kill() end local function pick() local it,n=V:GetItems(),R for i=V:GetNumSlots(),1,-1 do local x=it[i] if x and x.replica.equippable then n=n-1 if n==0 then return x end end end end local t=\"equip_slot.tex\" local b=c:AddChild(IB(\"images/hud.xml\",t,t,t)) b:SetPosition((W-0.3333*H-w.x)/k-(R-1)*74,(0.2685*H-w.y)/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local s,th=64,3 local function mk(px,py,sw,sh) local m=b:AddChild(Im(\"images/global.xml\",\"square.tex\")) m:SetClickable(false) m:SetSize(sw,sh) m:SetPosition(px,py) m:SetTint(1,.55,.1,1) end mk(0,(s-th)/2,s,th) mk(0,-(s-th)/2,s,th) mk(-(s-th)/2,0,th,s) mk((s-th)/2,0,th,s) local ic=b:AddChild(Im(\"images/hud.xml\",t)) ic:SetClickable(false) local function u() pcall(function() local x=pick() if x then local i=x.replica.inventoryitem ic:SetTexture(i:GetAtlas(),i:GetImage()) b:Show() else b:Hide() end end) end u() b.inst:DoPeriodicTask(0.25,u) b:SetOnClick(function() pcall(function() local x=pick() if x and x:IsValid() then V:UseItemFromInvTile(x) end end) end) P[key]=b --M",
         "placer": false
       }
     ]
@@ -319,61 +334,61 @@
     ]
   },
   {
-    "id": "clip-mxcpc661-nl44q",
+    "id": "clip-mxyf0w9o-wld70",
     "number": "11",
     "label": "CROCKPOT REPEAT COOK (NEEDS 8 AUTORUN)",
     "parts": [
       {
-        "id": "part-mxcpc662-4zab8",
+        "id": "part-mxyf0w9p-bbobi",
         "label": "Create the crockpot repeat state and helpers",
         "mode": "local",
         "text": "local P=ThePlayer local O=rawget(_G,[[MW_CKR]]) if O and O.off then pcall(O.off) end local K={D=rawget(_G,[[MW_CKD]]) or 3,S=rawget(_G,[[MW_CKS]]) or 30,W=rawget(_G,[[MW_CKW]]) or 240} rawset(_G,[[MW_CKR]],K) function K.say(m) pcall(function() P.components.talker:Say(m,2) end) end function K.st() return P.HUD.controls.virtualstick.touchID~=nil end function K.pot(e) return e~=nil and e:IsValid() and e.prefab~=nil and e.prefab:find([[cookpot]])~=nil and e.replica.container~=nil end function K.cnt(c) local n=0 for _,v in pairs(c:GetItems()) do n=n+1 end return n end function K.opened(e) return P.replica.inventory:GetOpenContainers()[e]~=nil end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-9ygo0",
+        "id": "part-mxyf0w9p-glh68",
         "label": "Add the ingredient counting (inventory, backpack, sack)",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR function K.srcs() local inv=P.replica.inventory local l={inv} local ov=inv:GetOverflowContainer() if ov then l[2]=ov end return l end function K.have() local h={} for _,c in ipairs(K.srcs()) do for _,it in pairs(c:GetItems()) do local s=it.replica.stackable h[it.prefab]=(h[it.prefab] or 0)+(s and s:StackSize() or 1) end end return h end function K.recipe(pot) local r={} for _,it in pairs(pot.replica.container:GetItems()) do r[it.prefab]=(r[it.prefab] or 0)+1 end return r end function K.enough(r) local h=K.have() for pf,n in pairs(r) do if (h[pf] or 0)<n then return false end end return true end function K.src(pf) for _,c in ipairs(K.srcs()) do for n,it in pairs(c:GetItems()) do if it.prefab==pf then return c,n end end end end function K.full() local inv=P.replica.inventory local ov=inv:GetOverflowContainer() return inv:IsFull() and (not ov or ov:IsFull()) end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-twdm0",
-        "label": "Add the server action command and wait helpers",
+        "id": "part-mxyf0w9p-8qga6",
+        "label": "Add the action command (sent from the client) and wait helpers",
         "mode": "local",
-        "text": "local P=ThePlayer local K=MW_CKR function K.act(e,n) local x,y,z=e.Transform:GetWorldPosition() TheNet:SendRemoteExecute(string.format([=[local p=ConsoleCommandPlayer() local f=%q local b,bd for _,e in ipairs(TheSim:FindEntities(%f,0,%f,1.5,nil,{[[INLIMBO]]})) do if e.prefab==f then local d=e:GetDistanceSqToPoint(%f,0,%f) if not bd or d<bd then b,bd=e,d end end end if b then p.components.locomotor:PushAction(BufferedAction(p,b,ACTIONS.%s),true) end]=],e.prefab,x,z,x,z,n),x,z) end function K.wt(fn,t) local T=GetTime() while not fn() and GetTime()-T<t do if K.st() then return false end Sleep(.04) end return fn() end function K.stopw() local R=rawget(_G,[[MW_AR]]) if K.walking and R and R.stop then R.stop() end K.walking=false end --M",
+        "text": "local P=ThePlayer local K=MW_CKR function K.act(e,n) local c=P.components.playercontroller if not(c and e and ACTIONS[n]) then return false end return (pcall(function() return c:DoTouchAction(BufferedAction(P,e,ACTIONS[n]),CONTROL_CONTROLLER_ACTION) end)) end function K.wt(fn,t) local T=GetTime() while not fn() and GetTime()-T<t do if K.st() then return false end Sleep(.04) end return fn() end function K.stopw() local R=rawget(_G,[[MW_AR]]) if K.walking and R and R.stop then R.stop() end K.walking=false end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-rmgk5",
+        "id": "part-mxyf0w9p-c93vu",
         "label": "Add the walk (autorun) and clockwise next crockpot",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR function K.go(e) local R=rawget(_G,[[MW_AR]]) local T=GetTime() while K.on and e:IsValid() do local x,y,z=e.Transform:GetWorldPosition() local px,py,pz=P.Transform:GetWorldPosition() local dx,dz=x-px,z-pz local d=math.max(math.sqrt(dx*dx+dz*dz),.001) if K.st() or GetTime()-T>30 then K.stopw() return false end if d<=K.D then break end local r,u=TheCamera:GetRightVec(),TheCamera:GetDownVec() R.hx=(dx*r.x+dz*r.z)/d R.hy=-(dx*u.x+dz*u.z)/d R.on=true K.walking=true Sleep(.05) end K.stopw() return K.on end function K.nextpot(cur) local x,y,z=P.Transform:GetWorldPosition() local L,cx,cy={},0,0 for _,e in ipairs(TheSim:FindEntities(x,0,z,K.S,nil,{[[INLIMBO]]})) do if K.pot(e) and not e:HasTag([[burnt]]) then local ex,ey,ez=e.Transform:GetWorldPosition() local sx,sy=TheSim:GetScreenPos(ex,ey,ez) L[#L+1]={e=e,x=sx,y=sy} cx,cy=cx+sx,cy+sy end end if #L==0 then return end cx,cy=cx/#L,cy/#L for _,p in ipairs(L) do p.a=math.atan2(p.y-cy,p.x-cx) end table.sort(L,function(a,b) return a.a>b.a end) local ci=0 for i,p in ipairs(L) do if p.e==cur then ci=i end end return L[ci%#L+1].e end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-c48yx",
+        "id": "part-mxyf0w9p-sjmdn",
         "label": "Add the fill and cook steps",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR function K.mv(pot,pf) local c=pot.replica.container for i=1,3 do local sc,sl=K.src(pf) if not sc then K.say([[missing ]]..pf) return false end local b=K.cnt(c) sc:MoveItemFromCountOfSlot(sl,pot,1) if K.wt(function() return K.cnt(c)>b end,.2) then return true end if K.st() then return false end end K.say([[could not move ]]..pf) return false end function K.fill(pot,r) Sleep(.1) for pf,n in pairs(r) do for i=1,n do if not K.mv(pot,pf) then return false end end end return K.cnt(pot.replica.container)>=4 end function K.press(pot) local cw=P.HUD.controls.containers[pot] if cw and cw.button and cw.button.onclick then pcall(cw.button.onclick) end end function K.cook(pot) for i=1,8 do K.press(pot) if K.wt(function() return K.cooking(pot) or not K.opened(pot) end,.4) then return true end if K.st() then return false end end return false end function K.has(e,a) local l={} pcall(function() e:CollectActions([[SCENE]],P,l,false) end) for _,v in ipairs(l) do if v==a then return true end end return false end function K.cooking(e) if e:HasTag([[burnt]]) then return false end return not K.has(e,ACTIONS.RUMMAGE) and not K.has(e,ACTIONS.HARVEST) end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-3q3j5",
+        "id": "part-mxyf0w9p-34s6r",
         "label": "Add the repeat loop (clockwise, wait if cooking, cancel on stick)",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR function K.run(p0,all) if not rawget(_G,[[MW_AR]]) then K.say([[need clip 8]]) return end K.on=true local r=K.recipe(p0) local cur=p0 K.cook(p0) local n=0 while K.on and n<200 do n=n+1 if K.st() then K.say([[cancelled]]) break end if not K.enough(r) then K.say([[ingredients out]]) break end local nx=K.nextpot(cur) if not nx or not K.go(nx) then break end local T=GetTime() while K.on and not K.opened(nx) and GetTime()-T<K.W do if K.st() then K.on=false break end if K.has(nx,ACTIONS.HARVEST) then if K.full() then K.say([[inventory full]]) K.on=false break end K.act(nx,[[HARVEST]]) K.wt(function() return not K.has(nx,ACTIONS.HARVEST) end,1.5) elseif K.has(nx,ACTIONS.RUMMAGE) then K.act(nx,[[RUMMAGE]]) K.wt(function() return K.opened(nx) end,1.2) else Sleep(.15) end end if not K.on then break end if not K.opened(nx) then K.say([[pot not ready]]) break end local k=K.cnt(nx.replica.container) local ok=k>=4 if k==0 then ok=K.fill(nx,r) if not ok then K.say([[could not fill]]) break end end if ok then K.cook(nx) end cur=nx end end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-h7jds",
+        "id": "part-mxyf0w9p-nc1zc",
         "label": "Add start, stop and the dynamic button beside Cook",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR local IB,Im=require([[widgets/imagebutton]]),require([[widgets/image]]) function K.fin() K.on=false K.th=nil K.stopw() end function K.stop() K.on=false KillThreadsWithID([[mwck]]) K.fin() K.say([[crockpot stopped]]) end function K.start(pot) if K.on then K.stop() return end K.th=StartThread(function() local ok,e=pcall(K.run,pot,true) if not ok then Networking_SystemMessage([[CKR: ]]..tostring(e)) end K.fin() end,[[mwck]]) end function K.mk(e,cw) local bw=100 pcall(function() bw=cw.button.image:GetSize() end) local b=cw.button:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) cw.MWck=b b:SetScale(.9) b:SetPosition(bw/2+40,0,0) b.image:SetTint(1,.88,.35,1) b.ic=b:AddChild(Im(GetInventoryItemAtlas([[cookpot.tex]]),[[cookpot.tex]])) b.ic:ScaleToSize(46,46) b.ic:SetClickable(false) b:SetOnClick(function() K.start(e) end) return b end --M",
         "placer": false
       },
       {
-        "id": "part-mxcpc662-oh4cu",
+        "id": "part-mxyf0w9p-1kk4q",
         "label": "Watch open crockpots and update the button",
         "mode": "local",
         "text": "local P=ThePlayer local K=MW_CKR function K.watch() local cs=P.HUD.controls.containers if not cs then return end for e,cw in pairs(cs) do if K.pot(e) and cw.button then local b=cw.MWck or K.mk(e,cw) local ok=K.cnt(e.replica.container)>=4 and K.enough(K.recipe(e)) b.image:SetTint(1,.88,.35,ok and 1 or .4) b.ic:SetTint(1,1,1,ok and 1 or .4) end end end function K.off() K.on=false KillThreadsWithID([[mwck]]) K.stopw() if P._ckt then P._ckt:Cancel() P._ckt=nil end for e,cw in pairs(P.HUD.controls.containers or {}) do pcall(function() if cw.MWck then cw.MWck:Kill() cw.MWck=nil end end) end end if P._ckt then P._ckt:Cancel() end P._ckt=P:DoPeriodicTask(.4,function() pcall(K.watch) end) --M",

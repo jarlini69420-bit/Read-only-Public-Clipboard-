@@ -393,5 +393,15 @@
     "id": "mxy8mrkgrn7a",
     "text": "Added (17) a new HP Bar command by Beyond! Old one is still there as (17B)",
     "ts": 1797915776273
+  },
+  {
+    "id": "mxyfdbc21iur",
+    "text": "Updated (11) Repeat Cook to Client only",
+    "ts": 1797927092642
+  },
+  {
+    "id": "mxyh2b559dd0",
+    "text": "Updated (3) Swap button to buttons. Two more optional additional buttons. Make sure to check adanced miss filters to delete the old swap cmd line. Move them with placer, dw about the grey fill placer adds. It'll be gone on swap or on macro rerun",
+    "ts": 1797929938410
   }
 ]
