@@ -1317,6 +1317,62 @@
     ]
   },
   {
+    "id": "clip-mxypp63x-98l6z",
+    "number": "39",
+    "label": "TRULY NEAREST TARGETING BY BEYOND",
+    "parts": [
+      {
+        "id": "part-mxypp63x-ioh6u",
+        "label": "Finder",
+        "mode": "local",
+        "text": "ThePlayer._fd=function()local P,T=ThePlayer,ThePlayer._tn local x,_,z=P.Transform:GetWorldPosition()local C=P.replica.combat local n,nd for _,e in ipairs(TheSim:FindEntities(x,0,z,T.r,{\"_combat\"},{\"INLIMBO\",\"player\",\"notarget\",\"wall\",\"fence\"}))do if C:CanTarget(e)and not C:IsAlly(e)then local a,_,c=e.Transform:GetWorldPosition()local d=(a-x)^2+(c-z)^2 if not nd or d<nd then n,nd=e,d end end end return n end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-3rr2o",
+        "label": "Picker",
+        "mode": "local",
+        "text": "ThePlayer._pk=function(s)local P,T=ThePlayer,ThePlayer._tn local W=P._tw if W then if W.e:IsValid()and GetTime()-W.t<T.wt then s.controller_attack_target=W.e return end P._tw=nil end if s.controller_targeting_lock_target then return end local n=P._fd()local g=s.controller_attack_target if g and(not g:IsValid()or g:HasTag(\"wall\")or g:HasTag(\"fence\"))then g=nil end s.controller_attack_target=n or g end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-zgv8v",
+        "label": "Settings and aim hook",
+        "mode": "local",
+        "text": "local P=ThePlayer local C=P.components.playercontroller P._tn={r=8,wt=5}C._ou=C._ou or C.UpdateControllerTargets C.UpdateControllerTargets=function(s,...)C._ou(s,...)pcall(P._pk,s)end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-kuxo1",
+        "label": "Optional Tap finder (skip optionals if 19 enabled)",
+        "mode": "local",
+        "text": "ThePlayer._tf=function(wx,wz)local P=ThePlayer local b,r for _,e in ipairs(TheSim:FindEntities(wx,0,wz,3,{\"_combat\"},{\"INLIMBO\"}))do if e~=P and P.replica.combat:CanTarget(e)then local a,_,c=e.Transform:GetWorldPosition()local q=(a-wx)^2+(c-wz)^2 if not r or q<r then b,r=e,q end end end return b end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-b29uh",
+        "label": "Optional Tap handler (skip w 19)",
+        "mode": "local",
+        "text": "ThePlayer._te=function(d,x,y)local P=ThePlayer local pc=P.components.playercontroller if not(d and d[4]and pc.controller_targeting_lock_target and GetTime()-d[3]<.4 and(x-d[1])^2+(y-d[2])^2<900)then return end local wx,_,wz=TheSim:ProjectScreenPos(x,y)if not wx then return end P._tw=nil local b=P._tf(wx,wz)if b then pc.controller_attack_target=b if b:HasTag(\"wall\")then P._tw={e=b,t=GetTime()}end end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-ojdm9",
+        "label": "Optional Tap register (skip w 19)",
+        "mode": "local",
+        "text": "local P=ThePlayer local A=P.HUD.controls.actioncontrols A.cycleButton.Show=function()end A.cycleButton:Hide()if P._th then for _,h in ipairs(P._th)do h:Remove()end end local s={}P._th={TheInput:AddTouchStartHandler(function(i,x,y)s[i]={x,y,GetTime(),TheInput:GetHUDEntityAtPoint(x,y)==nil}end),TheInput:AddTouchEndHandler(function(i,x,y)local d=s[i]s[i]=nil P._te(d,x,y)end)} --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxypp63x-98eik",
+        "label": "Optional Remove",
+        "mode": "local",
+        "text": "local P=ThePlayer local C=P.components.playercontroller if C._ou then C.UpdateControllerTargets=C._ou end P._tw=nil --RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-35",
     "number": "M1",
     "label": "WURT TP ALL STRANDED MERMS BACK TO THEIR HOMES",

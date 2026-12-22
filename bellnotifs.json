@@ -413,5 +413,10 @@
     "id": "mxyl91z0oz38",
     "text": "Fixed (17) Crash after hitting a moonblind bird. Added an Alternative behavior, only show big red bar if Boss/treeguard is agrod to player",
     "ts": 1797936971580
+  },
+  {
+    "id": "mxyqqozr4k1l",
+    "text": "Added (39) Nearest Targeting by Beyond! Don't install optionals if you have 19 installed",
+    "ts": 1797946192651
   }
 ]
