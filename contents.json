@@ -649,92 +649,99 @@
     ]
   },
   {
-    "id": "clip-mxykygb5-n2wf8",
+    "id": "clip-mxzgw73h-vrkb2",
     "number": "17",
     "label": "HP BARS BY BEYOND",
     "parts": [
       {
-        "id": "part-mxykygb5-3149g",
+        "id": "part-mxzgw73h-a76lx",
         "label": "Boss bar",
         "mode": "local",
         "text": "local P=ThePlayer if P._hbw then P._hbw:Kill() end local W=P.HUD:AddChild(require(\"widgets/widget\")(\"hb\")) P._hbw=W W:SetVAnchor(ANCHOR_TOP) W:SetHAnchor(ANCHOR_MIDDLE) W:SetScaleMode(SCALEMODE_PROPORTIONAL) W:SetPosition(0,-170) local Img=require(\"widgets/image\") local bg=W:AddChild(Img(\"images/global.xml\",\"square.tex\")) bg:SetTint(0,0,0,0.8) bg:SetSize(420,26) local fill=W:AddChild(Img(\"images/global.xml\",\"square.tex\")) W.fill=fill fill:SetTint(0.8,0.1,0.1,1) fill:SetSize(412,18) local name=W:AddChild(require(\"widgets/text\")(TALKINGFONT,30,\"\")) W.title=name name:SetPosition(0,28) local hp=W:AddChild(require(\"widgets/text\")(NUMBERFONT,22,\"\")) W.num=hp W:Hide() --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-vxkb4",
+        "id": "part-mxzgw73h-hvdkr",
         "label": "Mob bar",
         "mode": "local",
         "text": "local P=ThePlayer if P._hmw then P._hmw:Kill() end local W=P.HUD:AddChild(require(\"widgets/widget\")(\"mb\")) P._hmw=W W:SetVAnchor(ANCHOR_TOP) W:SetHAnchor(ANCHOR_MIDDLE) W:SetScaleMode(SCALEMODE_PROPORTIONAL) W:SetPosition(0,-235) local bg=W:AddChild(require(\"widgets/image\")(\"images/global.xml\",\"square.tex\")) bg:SetTint(0,0,0,0.8) bg:SetSize(300,22) local fill=W:AddChild(require(\"widgets/image\")(\"images/global.xml\",\"square.tex\")) W.fill=fill fill:SetTint(0.9,0.5,0.1,1) fill:SetSize(294,16) local name=W:AddChild(require(\"widgets/text\")(TALKINGFONT,26,\"\")) W.title=name name:SetPosition(0,24) local hp=W:AddChild(require(\"widgets/text\")(NUMBERFONT,18,\"\")) W.num=hp W:Hide() --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-35wly",
+        "id": "part-mxzgw73h-83524",
         "label": "Receive health",
         "mode": "local",
         "text": "local P=ThePlayer P._hbb=P._hbb or net_string(P.GUID,\"hbb\") P._hbm=P._hbm or net_string(P.GUID,\"hbm\") P._hbd=P._hbd or net_string(P.GUID,\"hbd\") --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-2768e",
+        "id": "part-mxzgw73h-mo2eh",
         "label": "Health bar updates",
         "mode": "local",
         "text": "local P=ThePlayer if P._hbtask then P._hbtask:Cancel() end if P._mtask then P._mtask:Cancel() end local function hbupdate() local n,c,m=(P._hbb and P._hbb:value() or \"\"):match(\"(.+)|(%d+)|(%d+)\") if n then c,m=tonumber(c),math.max(tonumber(m),1) local w=math.max(412*c/m,1) if P._hbw and P._hbw.fill then P._hbw:Show() P._hbw.fill:SetSize(w,18) P._hbw.fill:SetPosition(-206+w/2,0) P._hbw.title:SetString(n) P._hbw.num:SetString(c..\" / \"..m) end elseif P._hbw then P._hbw:Hide() end end local function mupdate() local n,c,m=(P._hbm and P._hbm:value() or \"\"):match(\"(.+)|(%d+)|(%d+)\") if n then c,m=tonumber(c),math.max(tonumber(m),1) local w=math.max(294*c/m,1) if P._hmw and P._hmw.fill then P._hmw:Show() P._hmw.fill:SetSize(w,16) P._hmw.fill:SetPosition(-147+w/2,0) P._hmw.title:SetString(n) P._hmw.num:SetString(c..\" / \"..m) end elseif P._hmw then P._hmw:Hide() end end P._hbtask=P:DoPeriodicTask(0.2,hbupdate) P._mtask=P:DoPeriodicTask(0.2,mupdate) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-8186p",
+        "id": "part-mxzgw73h-b3gau",
         "label": "Damage event from server",
         "mode": "remote",
         "text": "local p=ConsoleCommandPlayer() p._hbd=p._hbd or net_string(p.GUID,\"hbd\") p._hbc=p._hbc or 0 if type(p._hbf)==\"function\" then p:RemoveEventCallback(\"onhitother\",p._hbf) p._hbf=nil end if p._hpbHit then p:RemoveEventCallback(\"onhitother\",p._hpbHit) end p._hpbHit=function(inst,d) p._hbc=p._hbc+1 p._hbd:set(math.floor((d.damageresolved or d.damage or 0)+0.5)..\"|\"..p._hbc) end p:ListenForEvent(\"onhitother\",p._hpbHit) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-dczs7",
+        "id": "part-mxzgw73h-4547c",
         "label": "Damage number widget",
         "mode": "local",
         "text": "local P=ThePlayer if P._dmw then P._dmw:Kill() end P._dml={v=\"\"} P._dmw=P.HUD:AddChild(require(\"widgets/widget\")(\"dm\")) P._dmw:SetVAnchor(ANCHOR_MIDDLE) P._dmw:SetHAnchor(ANCHOR_MIDDLE) P._dmw:SetScaleMode(SCALEMODE_PROPORTIONAL) P._hbd=P._hbd or net_string(P.GUID,\"hbd\") --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-rtaei",
+        "id": "part-mxzgw73h-1sf1l",
         "label": "Damage number updates",
         "mode": "local",
         "text": "local P=ThePlayer if P._dmtask then P._dmtask:Cancel() end local function dmupdate() local v=(P._hbd and P._hbd:value() or \"\") if v~=P._dml.v then P._dml.v=v local d=v:match(\"^(%d+)\") if d and P._dmw then local x=math.random(-60,60) local a=0 local t=P._dmw:AddChild(require(\"widgets/text\")(NUMBERFONT,40,d)) t:SetPosition(x,60) t.inst:DoPeriodicTask(0.03,function() a=a+1 t:SetPosition(x,60+a*2) t:SetColour(1,0.85,0.2,math.max(0,1-a/90)) if a>=90 then t:Kill() end end) end end end P._dmtask=P:DoPeriodicTask(0.1,dmupdate) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-5srp3",
+        "id": "part-mxzgw73h-2hcoa",
         "label": "HP lost/restored numbers",
         "mode": "local",
         "text": "local P=ThePlayer if P._dlt then P._dlt:Cancel() end if P._dlp then for _,k in ipairs(P._dlp) do if k then k:Cancel() end end end P._dlp={} local pv={} local function pop(w,x,d) if not w then return end local t=w:AddChild(require(\"widgets/text\")(NUMBERFONT,28,(d<0 and \"-\" or \"+\")..math.abs(d))) local r,g,b=1,0.25,0.25 if d>0 then r,g,b=0.3,1,0.3 end local a=0 t:SetPosition(x,0) t:SetColour(r,g,b,1) t.inst:DoPeriodicTask(0.03,function() a=a+1 t:SetPosition(x,a*1.2) t:SetColour(r,g,b,math.max(0,1-a/80)) if a>=80 then t:Kill() end end) end P._dlt=P:DoPeriodicTask(0.2,function() pcall(function() for key,v in pairs({_hbb={P._hbw,250},_hbm={P._hmw,185}}) do local net=key==\"_hbb\" and P._hbb or P._hbm local n,c=net:value():match(\"(.+)|(%d+)|%d+\") c=tonumber(c) local o=pv[key] if n and c then if o and o.n==n and o.c~=c then pop(v[1],v[2],c-o.c) end pv[key]={n=n,c=c} else pv[key]=nil end end end) end) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-wdlcp",
+        "id": "part-mxzgw73h-ayusa",
+        "label": "Small bars over mobs",
+        "mode": "local",
+        "text": "local P=ThePlayer P._hpfNet=P._hpfNet or net_string(P.GUID,\"hpf\") if P._hpf then P._hpf:Kill() end local Wd,Im=require(\"widgets/widget\"),require(\"widgets/image\") local R=P.HUD:AddChild(Wd(\"hpf\")) P._hpf=R R:SetClickable(false) R:MoveToBack() local bars={} for i=1,6 do local W=R:AddChild(Wd(\"bar\")) W:SetScaleMode(SCALEMODE_PROPORTIONAL) local bg=W:AddChild(Im(\"images/global.xml\",\"square.tex\")) bg:SetTint(0,0,0,.8) bg:SetSize(90,15) W.fill=W:AddChild(Im(\"images/global.xml\",\"square.tex\")) W.fill:SetTint(.8,.1,.1,1) W.num=W:AddChild(require(\"widgets/text\")(NUMBERFONT,14,\"\")) W:Hide() bars[i]=W end local function pop(e,x,z,d) local t=R:AddChild(require(\"widgets/text\")(NUMBERFONT,18,(d>0 and \"+\" or \"\")..d)) t:SetScaleMode(SCALEMODE_PROPORTIONAL) local a=0 local function move() a=a+1 local y=0 if e and e:IsValid() then x,y,z=e.Transform:GetWorldPosition() end local sx,sy=TheSim:GetScreenPos(x,y+4,z) t:SetPosition(sx+70,sy+a) if d>0 then t:SetColour(.3,1,.3,1-a/40) else t:SetColour(1,.25,.25,1-a/40) end if a>=40 then t:Kill() end end move() t.inst:DoPeriodicTask(.03,move) end local prev={} local last R.OnUpdate=function() local v=P._hpfNet:value() if v~=last then last=v local i,used,now=0,{},{} for pre,x,z,c,m in v:gmatch(\"([^,;]+),([^,]+),([^,]+),(%d+),(%d+);\") do i=i+1 local W=bars[i] if not W then break end x,z=tonumber(x),tonumber(z) local best,bd for _,e in ipairs(TheSim:FindEntities(x,0,z,4,nil,{\"INLIMBO\"})) do if e.prefab==pre and not used[e] then local ex,_,ez=e.Transform:GetWorldPosition() local d=(ex-x)^2+(ez-z)^2 if not bd or d<bd then best,bd=e,d end end end if best then used[best]=true end W.e,W.x,W.z=best,x,z local key,hp=best or pre,tonumber(c) if prev[key] and prev[key]~=hp then pop(best,x,z,hp-prev[key]) end now[key]=hp W.num:SetString(c..\" / \"..m) local w=math.max(86*tonumber(c)/math.max(tonumber(m),1),1) W.fill:SetSize(w,11) W.fill:SetPosition(-43+w/2,0) W:Show() end prev=now for n=i+1,6 do bars[n]:Hide() end end for _,W in ipairs(bars) do if W.shown then local x,y,z=W.x,0,W.z if W.e and W.e:IsValid() then x,y,z=W.e.Transform:GetWorldPosition() end W:SetPosition(TheSim:GetScreenPos(x,y+4,z)) end end end R:StartUpdating() --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxzgw73h-powc7",
         "label": "Send health from server",
         "mode": "remote",
-        "text": "local p=ConsoleCommandPlayer() p._hbb=p._hbb or net_string(p.GUID,\"hbb\") p._hbm=p._hbm or net_string(p.GUID,\"hbm\") if p._hbk then p._hbk:Cancel() end p._hbk=p:DoPeriodicTask(0.2,function() local x,y,z=p.Transform:GetWorldPosition() local b=TheSim:FindEntities(x,y,z,40,{\"epic\"},{\"INLIMBO\"})[1] if b and b.components.health then p._hbb:set(b:GetDisplayName()..\"|\"..math.floor(b.components.health.currenthealth)..\"|\"..math.floor(b.components.health.maxhealth)) else p._hbb:set(\"\") end local t=p.components.combat and p.components.combat.target if t and t:IsValid() and t.components.health and not t:HasTag(\"epic\") then p._hbm:set(t:GetDisplayName()..\"|\"..math.floor(t.components.health.currenthealth)..\"|\"..math.floor(t.components.health.maxhealth)) else p._hbm:set(\"\") end end) --M",
+        "text": "local p=ConsoleCommandPlayer() if p._hpfNet then p._hpfNet:set(\"\") end p._hbb=p._hbb or net_string(p.GUID,\"hbb\") p._hbm=p._hbm or net_string(p.GUID,\"hbm\") if p._hbk then p._hbk:Cancel() end p._hbk=p:DoPeriodicTask(0.2,function() local x,y,z=p.Transform:GetWorldPosition() local b=TheSim:FindEntities(x,y,z,40,{\"epic\"},{\"INLIMBO\"})[1] if b and b.components.health then p._hbb:set(b:GetDisplayName()..\"|\"..math.floor(b.components.health.currenthealth)..\"|\"..math.floor(b.components.health.maxhealth)) else p._hbb:set(\"\") end local t=p.components.combat and p.components.combat.target if t and t:IsValid() and t.components.health and not t:HasTag(\"epic\") then p._hbm:set(t:GetDisplayName()..\"|\"..math.floor(t.components.health.currenthealth)..\"|\"..math.floor(t.components.health.maxhealth)) else p._hbm:set(\"\") end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-1sjai",
-        "label": "Alternative Boss bar only when aggroed on player",
+        "id": "part-mxzgw73h-q5e1s",
+        "label": "Alternative Big bar on aggro, small bars over 1200+ HP mobs",
         "mode": "remote",
-        "text": "local p=ConsoleCommandPlayer() p._hbb=p._hbb or net_string(p.GUID,\"hbb\") p._hbm=p._hbm or net_string(p.GUID,\"hbm\") if p._hbk then p._hbk:Cancel() end p._hbk=p:DoPeriodicTask(0.2,function() local x,y,z=p.Transform:GetWorldPosition() local b for _,e in ipairs(TheSim:FindEntities(x,y,z,40,{\"epic\"},{\"INLIMBO\"})) do if e.components.health and e.components.combat and e.components.combat.target==p then b=e break end end if b then p._hpbBoss=b p._hpbUntil=GetTime()+5 else local o=p._hpbBoss if o and o:IsValid() and GetTime()<p._hpbUntil and p:IsNear(o,40) then b=o end end if b and b:IsValid() and b.components.health and not b.components.health:IsDead() then p._hbb:set(b:GetDisplayName()..\"|\"..math.floor(b.components.health.currenthealth)..\"|\"..math.floor(b.components.health.maxhealth)) else p._hbb:set(\"\") end local t=p.components.combat and p.components.combat.target if t and t:IsValid() and t.components.health and not t:HasTag(\"epic\") then p._hbm:set(t:GetDisplayName()..\"|\"..math.floor(t.components.health.currenthealth)..\"|\"..math.floor(t.components.health.maxhealth)) else p._hbm:set(\"\") end end) --M",
+        "text": "local p=ConsoleCommandPlayer() p._hbb=p._hbb or net_string(p.GUID,\"hbb\") p._hbm=p._hbm or net_string(p.GUID,\"hbm\") p._hpfNet=p._hpfNet or net_string(p.GUID,\"hpf\") if p._hbk then p._hbk:Cancel() end local MIN=1200 local function info(e) local h=e.components.health return e:GetDisplayName()..\"|\"..math.floor(h.currenthealth)..\"|\"..math.floor(h.maxhealth) end local function alive(e) return e and e:IsValid() and not e:HasTag(\"structure\") and not e.prefab:match(\"^punchingbag\") and e.components.health and not e.components.health:IsDead() end p._hbk=p:DoPeriodicTask(0.2,function() local x,y,z=p.Transform:GetWorldPosition() local list=TheSim:FindEntities(x,y,z,40,{\"_combat\"},{\"INLIMBO\",\"player\",\"wall\",\"companion\"}) local b for _,e in ipairs(list) do if alive(e) and e.components.combat and e.components.combat.target==p and (e:HasTag(\"epic\") or e.components.health.maxhealth>=MIN) then b=e break end end if b then p._hpbBoss=b p._hpbUntil=GetTime()+5 else local o=p._hpbBoss if alive(o) and GetTime()<p._hpbUntil and p:IsNear(o,40) then b=o end end p._hbb:set(b and info(b) or \"\") local out,n=\"\",0 for _,e in ipairs(list) do if n<6 and e~=b and alive(e) and e.components.health.maxhealth>=MIN then local ex,_,ez=e.Transform:GetWorldPosition() out=out..string.format(\"%s,%.1f,%.1f,%d,%d;\",e.prefab,ex,ez,e.components.health.currenthealth,e.components.health.maxhealth) n=n+1 end end p._hpfNet:set(out) local t=p.components.combat and p.components.combat.target if t and t~=b and alive(t) and not t:HasTag(\"epic\") and t.components.health.maxhealth<MIN then p._hbm:set(info(t)) else p._hbm:set(\"\") end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-k82rg",
+        "id": "part-mxzgw73h-23lyt",
         "label": "Optional Remove (Local)",
         "mode": "local",
-        "text": "local P=ThePlayer for _,k in ipairs({P._hbtask,P._mtask,P._dmtask,P._dlt}) do if k then k:Cancel() end end if P._dlp then for _,k in ipairs(P._dlp) do if k then k:Cancel() end end P._dlp={} end for _,k in ipairs({P._hbw,P._hmw,P._dmw}) do if k then k:Kill() end end P._hbw=nil P._hmw=nil P._dmw=nil P._hbtask=nil P._mtask=nil P._dmtask=nil P._dlt=nil --RUN",
+        "text": "local P=ThePlayer if P._hpf then P._hpf:Kill() P._hpf=nil end for _,k in ipairs({P._hbtask,P._mtask,P._dmtask,P._dlt}) do if k then k:Cancel() end end if P._dlp then for _,k in ipairs(P._dlp) do if k then k:Cancel() end end P._dlp={} end for _,k in ipairs({P._hbw,P._hmw,P._dmw}) do if k then k:Kill() end end P._hbw=nil P._hmw=nil P._dmw=nil P._hbtask=nil P._mtask=nil P._dmtask=nil P._dlt=nil --RUN",
         "placer": false
       },
       {
-        "id": "part-mxykygb5-mv4sp",
+        "id": "part-mxzgw73h-yunz1",
         "label": "Optional Remove (Remote)",
         "mode": "remote",
-        "text": "local p=ConsoleCommandPlayer() if p._hbk then p._hbk:Cancel() p._hbk=nil end if p._hpbHit then p:RemoveEventCallback(\"onhitother\",p._hpbHit) p._hpbHit=nil end if p._hbb then p._hbb:set(\"\") end if p._hbm then p._hbm:set(\"\") end if p._hbd then p._hbd:set(\"\") end --RUN",
+        "text": "local p=ConsoleCommandPlayer() if p._hbk then p._hbk:Cancel() p._hbk=nil end if p._hpbHit then p:RemoveEventCallback(\"onhitother\",p._hpbHit) p._hpbHit=nil end if p._hbb then p._hbb:set(\"\") end if p._hbm then p._hbm:set(\"\") end if p._hbd then p._hbd:set(\"\") end if p._hpfNet then p._hpfNet:set(\"\") end --RUN",
         "placer": false
       }
     ]
