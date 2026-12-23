@@ -418,5 +418,15 @@
     "id": "mxyqqozr4k1l",
     "text": "Added (39) Nearest Targeting by Beyond! Don't install optionals if you have 19 installed",
     "ts": 1797946192651
+  },
+  {
+    "id": "mxzf5ehnq10r",
+    "text": "Updated (17) alternative to have small follow bars. New parts will not show small bars if Alt is not enabled",
+    "ts": 1797987189659
+  },
+  {
+    "id": "mxzw5noifc2r",
+    "text": "Updated (39) New optional to never target followers to prevent follower on follower violence",
+    "ts": 1798015755042
   }
 ]
