@@ -428,5 +428,20 @@
     "id": "mxzw5noifc2r",
     "text": "Updated (39) New optional to never target followers to prevent follower on follower violence",
     "ts": 1798015755042
+  },
+  {
+    "id": "mxzzepb6dxos",
+    "text": "Updated (33) Remove Telepoof action when staff is used for its passive speed boost",
+    "ts": 1798021215906
+  },
+  {
+    "id": "my02gizx2f8f",
+    "text": "Updated (0.1) Now has a more descriptive error message if it fails.",
+    "ts": 1798026339885
+  },
+  {
+    "id": "my04wx7g64yt",
+    "text": "Added (40) Star and Moon caller manual aim and removal of its context option while equipped. meaning you wont accidentally pop a star caller in your chest area if you're as smart as me who has done that three times so far",
+    "ts": 1798030464028
   }
 ]

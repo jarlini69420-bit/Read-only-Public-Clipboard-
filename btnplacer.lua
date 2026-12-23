@@ -64,6 +64,7 @@ local PRETTY = {
     ["C.mm"] = "Minimap (group)",
     ["_qb2"] = "Quick Swap 2",
     ["_qb3"] = "Quick Swap 3",
+    ["_sc"] = "Star/Moon Caller Aim",
 }
 
 -- Keys that are intentionally near-invisible in normal play
@@ -76,7 +77,7 @@ local ORIG_TINT = {}
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true, _sc = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,

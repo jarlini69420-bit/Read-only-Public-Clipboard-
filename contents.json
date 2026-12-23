@@ -5,10 +5,10 @@
     "label": "IN-GAME MACRO MANAGER",
     "parts": [
       {
-        "id": "part-0",
+        "id": "part-my00mxmb-fj5yw",
         "label": "Open the macro manager",
         "mode": "local",
-        "text": "_G.MW_TB = [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] function MW_L(u) u = u or [[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/commandscreen.lua]] TheSim:QueryServer(u, function(a,b,c) if b and a then loadstring(a)() else print([[MW_L fetch failed]]) end end) end MW_L()",
+        "text": "local B=[[https://raw.githubusercontent.com/jarlini69420-bit/Read-only-Public-Clipboard-/main/]] _G.MW_TB=B function MW_L(u) u=u or B..[[commandscreen.lua]] local function fail(w) w=[[MW load failed: ]]..w print(w,u) local t=ThePlayer and ThePlayer.components.talker if t then t:Say(w,8) end end TheSim:QueryServer(u,function(s,ok,code) if not ok or code~=200 then local h=[[No internet, GitHub blocked, or your local server is off]] if code==404 then h=[[Wrong link or file name, or the repo is private]] elseif code==403 or code==429 then h=[[GitHub refused or rate limited you, wait and retry]] end return fail([[HTTP ]]..tostring(code)..[[. ]]..h) end local f,err=loadstring(s) if not f then return fail([[Not valid Lua, wrong link or broken upload: ]]..tostring(err)) end local good,e=pcall(f) if not good then fail([[Manager crashed, maybe a bug or game update: ]]..tostring(e)) end end) end MW_L()",
         "placer": false
       },
       {
@@ -1201,50 +1201,57 @@
     ]
   },
   {
-    "id": "clip-mxsf6c2y-oifqd",
+    "id": "clip-mxzzdha0-3bnsn",
     "number": "33",
     "label": "QUICK TELEPOOF WITH MANUAL AIMING",
     "parts": [
       {
-        "id": "part-mxsf6c31-uqt6e",
+        "id": "part-mxzzdha0-5ctsq",
         "label": "Create the Quick Telepoof button",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls if C.bl then C.bl:Kill() C.bl=nil end local T=C.right_root local b=T:AddChild(require[[widgets/imagebutton]]([[images/global.xml]],[[square.tex]])) C.bl=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetPosition((W*0.8479-w.x)/k,(H*0.3731-w.y)/k) b:Hide() --M",
         "placer": false
       },
       {
-        "id": "part-mxsf6c31-o7kuc",
+        "id": "part-mxzzdha0-msbpy",
         "label": "Update the button based on equipped teleport staff",
         "mode": "local",
         "text": "local P=ThePlayer if P._blt then P._blt:Cancel() end P._blt=P:DoPeriodicTask(.4,function() local b=P.HUD.controls.bl if not b then return end local I=P.replica.inventory local o=I:GetOverflowContainer() local f for _,s in ipairs{I:GetItems(),I:GetEquips(),o and o:GetItems() or {}} do for _,v in pairs(s) do if v.prefab==[[orangestaff]] then f=v end end end if f then if not b.shown then local r=f.replica.inventoryitem b:SetTextures(r:GetAtlas(),r:GetImage()) b:Show() end elseif b.shown then b:Hide() end end) --M",
         "placer": false
       },
       {
-        "id": "part-mxsf6c31-ly1j5",
+        "id": "part-mxzzdha0-p6kl3",
         "label": "Define the staff auto-swap and client-side teleport (no host needed)",
         "mode": "local",
         "text": "MW_BG=rawget(_G,[[MW_BG]]) or 3 local P=ThePlayer local old=rawget(_G,[[MW_BQ]]) if old and old.task then old.task:Cancel() end local Q={} MW_BQ=Q local HD=EQUIPSLOTS.HANDS local function inv() return P.replica.inventory end local function hand() local I=inv() return I and I:GetEquippedItem(HD) end local function busy() return P:HasTag([[busy]]) or (P.sg~=nil and P.sg:HasStateTag([[busy]])) end local function ok(i) return i and i:IsValid() end function Q.find() local I=inv() if not I then return end local e=hand() if e and e.prefab==[[orangestaff]] then return e,true end local o=I:GetOverflowContainer() for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==[[orangestaff]] then return v,false end end end end function Q.use(i) local I=inv() if I and ok(i) then I:UseItemFromInvTile(i) end Q.lt=GetTime() end function Q.send(a,c) local pc=P.components.playercontroller local good=pcall(function() pc:RemoteRightClick(ACTIONS.BLINK.code,Vector3(a,0,c)) end) if not good then pcall(SendRPCToServer,RPC.RightClick,ACTIONS.BLINK.code,a,c) end end function Q.run() if not Q.task then Q.task=P:DoPeriodicTask(FRAMES,Q.tick) end end function Q.done() Q.mode=nil Q.swapped=false Q.prev=nil Q.st=nil if Q.task then Q.task:Cancel() Q.task=nil end end function Q.begin() local st,eq=Q.find() if not st then pcall(function() P.components.talker:Say([[No staff]],2) end) return false end Q.st=st if not Q.swapped and not eq then Q.prev=hand() or false Q.swapped=true end Q.mode=[[aim]] Q.t0=GetTime() Q.run() return true end function Q.fire(a,c) if Q.mode~=[[aim]] then return end Q.tx,Q.tz=a,c Q.mode=[[fire]] Q.t0=GetTime() end function Q.cancel() if Q.mode==[[aim]] or Q.mode==[[fire]] then Q.mode=[[restore]] Q.t0=GetTime() end end function Q.tick() local m=Q.mode if not m then return Q.done() end local now=GetTime() local b=busy() local h=hand() local st=Q.st if not ok(st) then st=Q.find() Q.st=st end if m==[[aim]] or m==[[fire]] then if not st then Q.mode=[[restore]] Q.t0=now return end if h==st then if m==[[fire]] and not b then Q.send(Q.tx,Q.tz) local p=P:GetPosition() Q.px,Q.pz=p.x,p.z Q.mode=[[sent]] Q.t0=now Q.seen=false end elseif not b and now-(Q.lt or 0)>.15 then Q.use(st) end if Q.mode==[[fire]] and now-Q.t0>2.5 then Q.mode=[[restore]] Q.t0=now end return end if m==[[sent]] then if b then Q.seen=true end local p=P:GetPosition() local d=(p.x-Q.px)^2+(p.z-Q.pz)^2 if ((Q.seen or d>4) and not b) or now-Q.t0>1.5 then Q.mode=[[restore]] Q.t0=now end return end if not Q.swapped or not st or h~=st then return Q.done() end local pv=Q.prev if pv and not ok(pv) then pv=false end if not b and now-(Q.lt or 0)>.15 then Q.use(pv or st) end if now-Q.t0>3 then Q.done() end end --M",
         "placer": false
       },
       {
-        "id": "part-mxsf6c31-4ubbz",
+        "id": "part-mxzzdha0-67zo0",
         "label": "Create the targeting reticule",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.HUD.controls if C.bm then C.bm:Kill() end if P._br and P._br:IsValid() then P._br:Remove() end local r=SpawnPrefab([[reticule]]) r:Hide() P._br=r local m=C:AddChild(require[[widgets/image]]([[images/global.xml]],[[square.tex]])) C.bm=m m:SetClickable(false) m:ScaleToSize(22,22) m:Hide() local A={} P._bA=A local W,H=TheSim:GetScreenSize() A.f=function(x,y) local g=MW_BG local u=math.max(0,math.min(W,A.px+(x-A.sx)*g)) local v=math.max(0,math.min(H,A.py+(y-A.sy)*g)) local a,_,c=TheSim:ProjectScreenPos(u,v) return a,c,u,v end --M",
         "placer": false
       },
       {
-        "id": "part-mxsf6c31-ni6iu",
+        "id": "part-mxzzdha0-uq3je",
         "label": "Manage reticule, aim markers and the staff swap",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.HUD.controls local A=P._bA local m=C.bm local H=select(2,TheSim:GetScreenSize()) for _,h in ipairs(rawget(_G,[[MW_BH]]) or {}) do h:Remove() end local function N(x,y) local b=C.bl local q=b and b.shown and b:GetWorldPosition() return q and (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end MW_BH={TheInput:AddTouchStartHandler(function(i,x,y) local Q=rawget(_G,[[MW_BQ]]) if Q and N(x,y) and Q.begin() then A.i=i A.sx,A.sy=x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) end end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end A.i=nil m:Hide() local r=P._br if r and r:IsValid() then r:Hide() end local Q=rawget(_G,[[MW_BQ]]) if not Q then return end if N(x,y) then Q.cancel() return end local a,c=A.f(x,y) if a and TheWorld.Map:IsPassableAtPoint(a,0,c) then Q.fire(a,c) else Q.cancel() end end)} --M",
         "placer": false
       },
       {
-        "id": "part-mxsf6c31-qlofm",
+        "id": "part-mxzzdha0-nr9fg",
         "label": "Update the aim position and perform the teleport",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.HUD.controls local m=C.bm local A=P._bA local wp=C:GetWorldPosition() local sc=C:GetScale().x if P._bat then P._bat:Cancel() end P._bat=P:DoPeriodicTask(.03,function() if not A.i then return end local p=TheInput:GetScreenPosition() local a,c,u,v=A.f(p.x,p.y) if not a then return end local ok=TheWorld.Map:IsPassableAtPoint(a,0,c) local r=P._br if r and r:IsValid() then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() else m:SetPosition((u-wp.x)/sc,(v-wp.y)/sc) m:SetTint(ok and 0 or 1,ok and 1 or 0,.2,.9) m:Show() end end) --M",
+        "placer": false
+      },
+      {
+        "id": "part-mxzzdha0-q13w7",
+        "label": "Stop the context action button from telepoofing",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker K._mwbo=K._mwbo or K.GetPointActions K.GetPointActions=function(s,pos,item,...) local r=K._mwbo(s,pos,item,...) if r and item and item.prefab==\"orangestaff\" then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end --M",
         "placer": false
       }
     ]
@@ -1382,6 +1389,34 @@
         "label": "Optional Remove",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.components.playercontroller if C._ou then C.UpdateControllerTargets=C._ou end if C._nfgb then C.GetAttackTarget=C._nfgb C._nfgb=nil end C._nfw=nil P._tw=nil --RUN",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-my03wxmy-22w0q",
+    "number": "40",
+    "label": "STAR AND MOON CALLER MANUAL AIMING",
+    "parts": [
+      {
+        "id": "part-my03wxmy-dayet",
+        "label": "Create the caller aim button, shown only while equipped",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sc then P._sc:Kill() end local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sc=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetPosition((W*.8479-w.x)/k,(H*.5-w.y)/k) b:Hide() if P._sct then P._sct:Cancel() end local last P._sct=P:DoPeriodicTask(.2,function() local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and (e.prefab==\"yellowstaff\" or e.prefab==\"opalstaff\") then if last~=e.prefab then last=e.prefab local i=e.replica.inventoryitem b:SetTextures(i:GetAtlas(),i:GetImage()) end if not b.shown then b:Show() end else b:Hide() end end) --M",
+        "placer": false
+      },
+      {
+        "id": "part-my03wxmy-qoeec",
+        "label": "Aim and cast with the caller button",
+        "mode": "local",
+        "text": "local P=ThePlayer if P._scr and P._scr:IsValid() then P._scr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._scr=r for _,h in ipairs(rawget(_G,\"MW_SH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sc if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local g=rawget(_G,\"MW_BG\") or 3 local u=math.max(0,math.min(W,A.px+(x-A.sx)*g)) local v=math.max(0,math.min(H,A.py+(y-A.sy)*g)) local a,_,c=TheSim:ProjectScreenPos(u,v) return a,c end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_SH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy=i,x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.task=P:DoPeriodicTask(.03,function() if not P._sc.shown then return stop() end local s=TheInput:GetScreenPosition() local a,c=point(s.x,s.y) if a then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(0,1,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sc.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) if a then SendRPCToServer(RPC.RightClick,ACTIONS.CASTSPELL.code,a,c) end end)} --M",
+        "placer": false
+      },
+      {
+        "id": "part-my03wxmy-cbjln",
+        "label": "Stop the context action button from casting",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointActions~=K._mwscw then local base=K.GetPointActions K._mwscw=function(s,pos,item,...) local r=base(s,pos,item,...) if r and item and (item.prefab==\"yellowstaff\" or item.prefab==\"opalstaff\") then for i=#r,1,-1 do if r[i].action==ACTIONS.CASTSPELL then table.remove(r,i) end end end return r end K.GetPointActions=K._mwscw end --M",
         "placer": false
       }
     ]
