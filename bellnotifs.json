@@ -443,5 +443,15 @@
     "id": "my04wx7g64yt",
     "text": "Added (40) Star and Moon caller manual aim and removal of its context option while equipped. meaning you wont accidentally pop a star caller in your chest area if you're as smart as me who has done that three times so far",
     "ts": 1798030464028
+  },
+  {
+    "id": "my0qt7fz1rj1",
+    "text": "Added (41) Wortox manual tp button. With optional removal of the vanilla tp button. Button small by default. Make it as big as you need and move wherever with placer. If you miss cause the btn is smol, not my fault lol.\nMinor issue or just intended? you need to let go of dpad so Wortox can tp",
+    "ts": 1798067242224
+  },
+  {
+    "id": "my0qvslbu55k",
+    "text": "Added (42) Wortox quick drop button. Tap for 1 soul, hold for dropping at a .4 per soul interval. Minor issue or just intended?, you need to let go of dpad so Wortox can drop",
+    "ts": 1798067362943
   }
 ]

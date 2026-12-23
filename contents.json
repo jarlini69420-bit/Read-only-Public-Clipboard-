@@ -1422,6 +1422,55 @@
     ]
   },
   {
+    "id": "clip-my0os5li-1afoz",
+    "number": "41",
+    "label": "WORTOX SOUL HOP MANUAL AIMING",
+    "parts": [
+      {
+        "id": "part-my0os5lj-3evzn",
+        "label": "Create the soul hop aim button, shown while you have souls",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sh then P._sh:Kill() end local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sh=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetTextures(GetInventoryItemAtlas(\"wortox_soul.tex\"),\"wortox_soul.tex\") b:SetPosition((W*.8479-w.x)/k,(H*.63-w.y)/k) b:Hide() if P._sht then P._sht:Cancel() end P._sht=P:DoPeriodicTask(.2,function() if P.prefab==\"wortox\" and P.CanSoulhop and P:CanSoulhop() then if not b.shown then b:Show() end else b:Hide() end end) --M:wortox",
+        "placer": false
+      },
+      {
+        "id": "part-my0os5lj-efh35",
+        "label": "Aim and soul hop with the button",
+        "mode": "local",
+        "text": "local P=ThePlayer if P._shr and P._shr:IsValid() then P._shr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._shr=r for _,h in ipairs(rawget(_G,\"MW_WH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sh if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local g=rawget(_G,\"MW_BG\") or 3 local u=math.max(0,math.min(W,A.px+(x-A.sx)*g)) local v=math.max(0,math.min(H,A.py+(y-A.sy)*g)) local a,_,c=TheSim:ProjectScreenPos(u,v) return a,c end local function can(a,c) return P:CanBlinkTo(Vector3(a,0,c)) end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_WH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy=i,x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.task=P:DoPeriodicTask(.03,function() if not P._sh.shown then return stop() end local s=TheInput:GetScreenPosition() local a,c=point(s.x,s.y) if a then r.Transform:SetPosition(a,0,c) local ok=can(a,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sh.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and e.prefab==\"orangestaff\" then P.components.talker:Say(\"Unequip the Lazy Explorer first\",2) return end if a and can(a,c) then SendRPCToServer(RPC.RightClick,ACTIONS.BLINK.code,a,c) end end)} --M:wortox",
+        "placer": false
+      },
+      {
+        "id": "part-my0os5lj-fn7dp",
+        "label": "Optional Hide the vanilla soul hop action",
+        "mode": "local",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointSpecialActions~=K._mwwh then local base=K.GetPointSpecialActions K._mwwh=function(s,pos,item,...) local r=base(s,pos,item,...) if r and not item and not P.checkingmapactions then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end K.GetPointSpecialActions=K._mwwh end --M:wortox",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-my0q4von-nowi0",
+    "number": "42",
+    "label": "WORTOX QUICK SOUL DROP",
+    "parts": [
+      {
+        "id": "part-my0q4von-7r63d",
+        "label": "Create the soul drop button, shown while you have souls",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sd then P._sd:Kill() end local Im=require(\"widgets/image\") local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sd=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local s=b.image:GetSize()*1.4/k local a=b:AddChild(Im(\"images/global_redux.xml\",\"arrow2_left.tex\")) a:ScaleToSize(s,s) a:SetRotation(-90) a:SetTint(1,.15,.15,1) a:SetClickable(false) local i=b:AddChild(Im(GetInventoryItemAtlas(\"wortox_soul.tex\"),\"wortox_soul.tex\")) i:ScaleToSize(s*.65,s*.65) i:SetClickable(false) b:SetPosition((W*.8479-w.x)/k,(H*.76-w.y)/k) b:Hide() if P._sdt then P._sdt:Cancel() end P._sdt=P:DoPeriodicTask(.2,function() if P.prefab==\"wortox\" and P.replica.inventory:Has(\"wortox_soul\",1) then if not b.shown then b:Show() end else b:Hide() end end) --M:wortox",
+        "placer": false
+      },
+      {
+        "id": "part-my0q4von-ac7ri",
+        "label": "Tap to drop one soul, hold to keep dropping",
+        "mode": "local",
+        "text": "local P=ThePlayer for _,h in ipairs(rawget(_G,\"MW_DH\") or {}) do h:Remove() end if P._sdh then P._sdh:Cancel() P._sdh=nil end local H=select(2,TheSim:GetScreenSize()) local id local function on(x,y) local b=P._sd if not (b and b.shown and not rawget(_G,\"MW_BP_SCREEN\")) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function stop() id=nil if P._sdh then P._sdh:Cancel() P._sdh=nil end end local function drop() local I=P.replica.inventory local o=I:GetOverflowContainer() for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==\"wortox_soul\" then I:DropItemFromInvTile(v,DROP_MODES.ONE) return end end end end MW_DH={TheInput:AddTouchStartHandler(function(i,x,y) if id or not on(x,y) then return end id=i drop() P._sdh=P:DoPeriodicTask(.4,function() if P._sd.shown and not rawget(_G,\"MW_BP_SCREEN\") then drop() else stop() end end) end),TheInput:AddTouchEndHandler(function(i) if i==id then stop() end end)} --M:wortox",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-35",
     "number": "M1",
     "label": "WURT TP ALL STRANDED MERMS BACK TO THEIR HOMES",
@@ -1584,8 +1633,16 @@
     "parts": [
       {
         "id": "part-113",
+        "label": "God mod and free crafting",
         "mode": "remote",
         "text": "p=ThePlayer b=p.components.builder b:GiveAllRecipes() b.freebuildmode=true p.components.health:SetInvincible(true) p.components.health:SetPercent(1) p.components.hunger:SetPercent(1) p.components.hunger:Pause(true) p.components.sanity:SetPercent(1) p.components.sanity:SetRate(0)\n--RUN",
+        "placer": false
+      },
+      {
+        "id": "part-my0qbcwp-m7xr2",
+        "label": "Optional Respawn and heal",
+        "mode": "remote",
+        "text": "ThePlayer:PushEvent(\"respawnfromghost\") c_sethealth(1) --RUN",
         "placer": false
       }
     ]
