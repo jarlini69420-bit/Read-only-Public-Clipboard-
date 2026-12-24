@@ -463,5 +463,25 @@
     "id": "my11evbht9o5",
     "text": "Updated (33) Remove Telepoof action when staff is used for its passive speed boost. Smoothing and acceleration. Optional snap to walkable land in vanilla range",
     "ts": 1798085049101
+  },
+  {
+    "id": "my15eq9jd0xt",
+    "text": "Added (44) Aoe casting and throwables manual aim and optional removal of context option.",
+    "ts": 1798091761015
+  },
+  {
+    "id": "my1idvu25h33",
+    "text": "Updated (33)(40)(41)(43) Default reticles removed, Aimbug still there when moving. Best to aim after doing a full stop",
+    "ts": 1798113556587
+  },
+  {
+    "id": "my257uzho0ox",
+    "text": "Updated (2) Alternative PC rotate angle and speed",
+    "ts": 1798151906717
+  },
+  {
+    "id": "my258rlug7tp",
+    "text": "Updated (7) Now completely ignores head and hand slots",
+    "ts": 1798151948994
   }
 ]

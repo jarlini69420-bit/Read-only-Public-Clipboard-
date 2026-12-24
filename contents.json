@@ -40,8 +40,16 @@
     "parts": [
       {
         "id": "part-2",
+        "label": "Mobile Rapid Rotate Mimic",
         "mode": "local",
         "text": "local IB,P=require([[widgets/imagebutton]]),ThePlayer; local c=P.HUD.controls; local W,H=TheSim:GetScreenSize(); local k=c:GetScale().x; local w=c:GetWorldPosition(); local A,T=[[images/crafting_menu.xml]],[[scrollbar_arrow_up.tex]]; local function X() if P._rt then P._rt:Cancel() P._rt=nil end end; for _,v in ipairs(P._rot or {}) do v:Kill() end; P._rot={}; local function Turn(d) pcall(function() TheCamera:SetHeadingTarget(TheCamera:GetHeadingTarget()+d*22.5) end) end; local function R(d,rot,px,py) local b=c:AddChild(IB(A,T,T,T)); b:SetPosition((px-w.x)/k,(py-w.y)/k); b:SetScale(1.1); if b.image then b.image:SetRotation(rot) end; b:SetImageNormalColour(1,1,1,1); b:SetImageFocusColour(1,1,1,1); b:SetImageDisabledColour(1,1,1,1); local o=b.OnControl; b.OnControl=function(s,a,dn) if a==CONTROL_ACCEPT or a==CONTROL_PRIMARY then X(); if dn then Turn(d); P._rt=b.inst:DoPeriodicTask(.1,function() if not b.focus then X() else Turn(d) end end) end; return true end; return o and o(s,a,dn) end; table.insert(P._rot,b) end; R(1,-90,W-.2519*H,.0963*H); R(-1,90,W-.1454*H,.0963*H) --M",
+        "placer": false
+      },
+      {
+        "id": "part-my24mhql-9ok4b",
+        "label": "Alternative PC angle and speed",
+        "mode": "local",
+        "text": "local I,P,C=require([[widgets/imagebutton]]),ThePlayer,TheCamera local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k,w=c:GetScale().x,c:GetWorldPosition() local A,T=[[images/crafting_menu.xml]],[[scrollbar_arrow_up.tex]] local function X() if P._rt then P._rt:Cancel() P._rt=nil end end X() for _,v in ipairs(P._rot or {}) do v:Kill() end P._rot={} local function G(d) if C:CanControl() then C:SetHeadingTarget(C:GetHeadingTarget()+d*45) end end local function R(d,r,x) local b=c:AddChild(I(A,T,T,T)) b:SetPosition((x-w.x)/k,(.0963*H-w.y)/k) b:SetScale(1.1) b.image:SetRotation(r) b:SetImageNormalColour(1,1,1,1) b:SetImageFocusColour(1,1,1,1) local o=b.OnControl b.OnControl=function(s,a,dn) if a==CONTROL_ACCEPT or a==CONTROL_PRIMARY then X() if dn then G(d) P._rt=b.inst:DoPeriodicTask(.2,function() if b.focus then G(d) else X() end end) end return true end return o and o(s,a,dn) end table.insert(P._rot,b) end R(1,-90,W-.2519*H) R(-1,90,W-.1454*H) --M",
         "placer": false
       }
     ]
@@ -130,47 +138,47 @@
     ]
   },
   {
-    "id": "group-7",
+    "id": "clip-my247j7y-pf77v",
     "number": "7",
     "label": "SINGLE-TAP CROCKPOT AND STORAGE ITEM TRANSFER",
     "parts": [
       {
-        "id": "part-7",
+        "id": "part-my247j7y-wh7w0",
         "label": "Find suitable destination containers and choose transfer targets",
         "mode": "local",
-        "text": "MW_MODE=false function MW_Dest(P,inv,c,it) local ov=inv:GetOverflowContainer() local ovi=ov and ov.inst local pot,best,bs for k in pairs(inv:GetOpenContainers()) do local r=k.replica.container if r and k~=P and k~=ovi and not (r.IsReadOnlyContainer and r:IsReadOnlyContainer()) then if k.prefab:find([[cookpot]]) then pot=k elseif r:CanTakeItemInSlot(it) then local sc=(k.prefab==[[icebox]] or k.prefab==[[saltbox]]) and 2 or 1 for _,v in pairs(r:GetItems()) do if v.prefab==it.prefab then sc=3 end end if not bs or sc>bs then best,bs=k,sc end end end end if MW_MODE==[[top]] then if c.inst==pot then return P,false end if pot and pot.replica.container:CanTakeItemInSlot(it) then return pot,true end return nil end if c.inst==pot then return best or P,false end if c==inv or c==ov then return best,false end return P,false end --M",
+        "text": "MW_MODE=false function MW_Gear(k) local e=k and k.replica.equippable local q=e and e:EquipSlot() return q==EQUIPSLOTS.HANDS or q==EQUIPSLOTS.HEAD end function MW_Dest(P,inv,c,it) local ov=inv:GetOverflowContainer() local ovi=ov and ov.inst local pot,best,bs for k in pairs(inv:GetOpenContainers()) do local r=k.replica.container if r and k~=P and k~=ovi and not MW_Gear(k) and not (r.IsReadOnlyContainer and r:IsReadOnlyContainer()) then if k.prefab:find([[cookpot]]) then pot=k elseif r:CanTakeItemInSlot(it) then local sc=(k.prefab==[[icebox]] or k.prefab==[[saltbox]]) and 2 or 1 for _,v in pairs(r:GetItems()) do if v.prefab==it.prefab then sc=3 end end if not bs or sc>bs then best,bs=k,sc end end end end if MW_MODE==[[top]] then if c.inst==pot then return P,false end if pot and pot.replica.container:CanTakeItemInSlot(it) then return pot,true end return nil end if c.inst==pot then return best or P,false end if c==inv or c==ov then return best,false end return P,false end --M",
         "placer": false
       },
       {
-        "id": "part-8",
+        "id": "part-my247j7y-ifax5",
         "label": "Move selected items between inventory and open containers",
         "mode": "local",
         "text": "function MW_Move(s) local P=ThePlayer local inv=P.replica.inventory local c,n=s.container,s.num local it=c:GetItemInSlot(n) if not it then return end local d,one=MW_Dest(P,inv,c,it) if not d or d==c.inst then TheFocalPoint.SoundEmitter:PlaySound([[dontstarve/HUD/click_negative]]) return end local dm=P.HUD.controls.inv:GetDropMode() local st=it.replica.stackable local z=st and st:StackSize() or 1 if one or dm==DROP_MODES.ONE then c:MoveItemFromCountOfSlot(n,d,1) elseif dm==DROP_MODES.HALF then c:MoveItemFromCountOfSlot(n,d,math.max(1,math.floor(z/2))) else c:MoveItemFromAllOfSlot(n,d) end TheFocalPoint.SoundEmitter:PlaySound([[dontstarve/HUD/click_object]]) end --M",
         "placer": false
       },
       {
-        "id": "part-9",
+        "id": "part-my247j7y-y3f9p",
         "label": "Detect opened containers and prepare transfer controls",
         "mode": "local",
-        "text": "function MW_Open(m) local P=ThePlayer local inv=P.replica.inventory local ov=inv:GetOverflowContainer() local ovi=ov and ov.inst for k in pairs(inv:GetOpenContainers()) do if k~=P and k~=ovi and k.replica.container and (k.prefab:find([[cookpot]])~=nil)==(m==[[top]]) then return true end end return false end local I=require([[widgets/invslot]]) I.OrigTE=I.OrigTE or I.OnTouchEnd I.OrigDT=I.OrigDT or I.OnDoubleTap I.OnTouchEnd=function(s,id,x,y) if MW_MODE and s.touchID==id and s.tile and s.tile.item and ThePlayer.replica.inventory:GetActiveItem()==nil then s.touchID=nil local ok,e=pcall(MW_Move,s) if not ok then Networking_SystemMessage([[MW move: ]]..tostring(e)) end return end return I.OrigTE(s,id,x,y) end I.OnDoubleTap=function(s,x,y) if MW_MODE then return true end return I.OrigDT(s,x,y) end --M",
+        "text": "function MW_Open(m) local P=ThePlayer local inv=P.replica.inventory local ov=inv:GetOverflowContainer() local ovi=ov and ov.inst for k in pairs(inv:GetOpenContainers()) do if k~=P and k~=ovi and not MW_Gear(k) and k.replica.container and (k.prefab:find([[cookpot]])~=nil)==(m==[[top]]) then return true end end return false end local I=require([[widgets/invslot]]) I.OrigTE=I.OrigTE or I.OnTouchEnd I.OrigDT=I.OrigDT or I.OnDoubleTap I.OnTouchEnd=function(s,id,x,y) if MW_MODE and not MW_Gear(s.container and s.container.inst) and s.touchID==id and s.tile and s.tile.item and ThePlayer.replica.inventory:GetActiveItem()==nil then s.touchID=nil local ok,e=pcall(MW_Move,s) if not ok then Networking_SystemMessage([[MW move: ]]..tostring(e)) end return end return I.OrigTE(s,id,x,y) end I.OnDoubleTap=function(s,x,y) if MW_MODE and not MW_Gear(s.container and s.container.inst) then return true end return I.OrigDT(s,x,y) end --M",
         "placer": false
       },
       {
-        "id": "part-10",
+        "id": "part-my247j7y-gtb08",
         "label": "Update button appearance for the active transfer direction",
         "mode": "local",
         "text": "function MW_Tint() for _,v in ipairs(ThePlayer._mw or {}) do local a=v.m==MW_MODE and 1 or .5 v.image:SetTint(1,1,1,a) if v.ic then v.ic:SetTint(1,1,1,a) end end end --M",
         "placer": false
       },
       {
-        "id": "part-11",
+        "id": "part-my247j7y-rbtmk",
         "label": "Create the on-screen transfer buttons",
         "mode": "local",
         "text": "local IB,Im,P=require([[widgets/imagebutton]]),require([[widgets/image]]),ThePlayer local c=P.HUD.controls local W,H=TheSim:GetScreenSize() local k=c:GetScale().x local w=c:GetWorldPosition() local S=P._rot and P._rot[1] and P._rot[1]:GetScale().x or 1.25 for _,v in ipairs(P._mw or {}) do v:Kill() end P._mw={} local function mk(l,m,X,Y) local b=c:AddChild(IB([[images/hud.xml]],[[equip_slot.tex]],[[equip_slot.tex]],[[equip_slot.tex]])) b:SetPosition((X-w.x)/k,(Y-w.y)/k) b:SetScale(S) b.image:SetTint(1,1,1,.5) b.ic=b:AddChild(Im(GetInventoryItemAtlas(l),l)) b.ic:ScaleToSize(52,52) b.m=m b:SetOnClick(function() MW_MODE=(MW_MODE~=m) and m or false P._sn=false MW_Tint() end) table.insert(P._mw,b) end mk([[treasurechest.tex]],[[bottom]],0.5098*H,0.2189*H) mk([[cookpot.tex]],[[top]],0.4061*H,0.2207*H) --M",
         "placer": false
       },
       {
-        "id": "part-12",
+        "id": "part-my247j7y-jqf58",
         "label": "Watch container state and handle transfer-button updates",
         "mode": "local",
         "text": "function MW_Watch() local P=ThePlayer local po,bo,bm=MW_Open([[top]]),MW_Open([[box]]),[[box]] for _,v in ipairs(P._mw or {}) do local t=v.m==[[top]] if not t then bm=v.m end if t and po or not t and bo then v:Show() else v:Hide() end end if po and not P._po then MW_MODE=[[top]] end if bo and not P._bo then MW_MODE=bm end P._po,P._bo=po,bo if MW_MODE==[[top]] and not po or MW_MODE and MW_MODE~=[[top]] and not bo then MW_MODE=bo and bm or po and [[top]] or false end MW_Tint() end if ThePlayer._mwt then ThePlayer._mwt:Cancel() end ThePlayer._mwt=ThePlayer:DoPeriodicTask(.4,function() pcall(MW_Watch) end) --M",
@@ -729,20 +737,6 @@
         "mode": "remote",
         "text": "local p=ConsoleCommandPlayer() p._hbb=p._hbb or net_string(p.GUID,\"hbb\") p._hbm=p._hbm or net_string(p.GUID,\"hbm\") p._hpfNet=p._hpfNet or net_string(p.GUID,\"hpf\") if p._hbk then p._hbk:Cancel() end local MIN=1200 local function info(e) local h=e.components.health return e:GetDisplayName()..\"|\"..math.floor(h.currenthealth)..\"|\"..math.floor(h.maxhealth) end local function alive(e) return e and e:IsValid() and not e:HasTag(\"structure\") and not e.prefab:match(\"^punchingbag\") and e.components.health and not e.components.health:IsDead() end p._hbk=p:DoPeriodicTask(0.2,function() local x,y,z=p.Transform:GetWorldPosition() local list=TheSim:FindEntities(x,y,z,40,{\"_combat\"},{\"INLIMBO\",\"player\",\"wall\",\"companion\"}) local b for _,e in ipairs(list) do if alive(e) and e.components.combat and e.components.combat.target==p and (e:HasTag(\"epic\") or e.components.health.maxhealth>=MIN) then b=e break end end if b then p._hpbBoss=b p._hpbUntil=GetTime()+5 else local o=p._hpbBoss if alive(o) and GetTime()<p._hpbUntil and p:IsNear(o,40) then b=o end end p._hbb:set(b and info(b) or \"\") local out,n=\"\",0 for _,e in ipairs(list) do if n<6 and e~=b and alive(e) and e.components.health.maxhealth>=MIN then local ex,_,ez=e.Transform:GetWorldPosition() out=out..string.format(\"%s,%.1f,%.1f,%d,%d;\",e.prefab,ex,ez,e.components.health.currenthealth,e.components.health.maxhealth) n=n+1 end end p._hpfNet:set(out) local t=p.components.combat and p.components.combat.target if t and t~=b and alive(t) and not t:HasTag(\"epic\") and t.components.health.maxhealth<MIN then p._hbm:set(info(t)) else p._hbm:set(\"\") end end) --M",
         "placer": false
-      },
-      {
-        "id": "part-mxzgw73h-23lyt",
-        "label": "Optional Remove (Local)",
-        "mode": "local",
-        "text": "local P=ThePlayer if P._hpf then P._hpf:Kill() P._hpf=nil end for _,k in ipairs({P._hbtask,P._mtask,P._dmtask,P._dlt}) do if k then k:Cancel() end end if P._dlp then for _,k in ipairs(P._dlp) do if k then k:Cancel() end end P._dlp={} end for _,k in ipairs({P._hbw,P._hmw,P._dmw}) do if k then k:Kill() end end P._hbw=nil P._hmw=nil P._dmw=nil P._hbtask=nil P._mtask=nil P._dmtask=nil P._dlt=nil --RUN",
-        "placer": false
-      },
-      {
-        "id": "part-mxzgw73h-yunz1",
-        "label": "Optional Remove (Remote)",
-        "mode": "remote",
-        "text": "local p=ConsoleCommandPlayer() if p._hbk then p._hbk:Cancel() p._hbk=nil end if p._hpbHit then p:RemoveEventCallback(\"onhitother\",p._hpbHit) p._hpbHit=nil end if p._hbb then p._hbb:set(\"\") end if p._hbm then p._hbm:set(\"\") end if p._hbd then p._hbd:set(\"\") end if p._hpfNet then p._hpfNet:set(\"\") end --RUN",
-        "placer": false
       }
     ]
   },
@@ -1201,68 +1195,68 @@
     ]
   },
   {
-    "id": "clip-my11f9hv-hj7rw",
+    "id": "clip-my1qqhr2-xil4i",
     "number": "33",
     "label": "QUICK TELEPOOF WITH MANUAL AIMING",
     "parts": [
       {
-        "id": "part-my11f9hv-ffa51",
+        "id": "part-my1qqhr2-i74vq",
         "label": "Create the Quick Telepoof button",
         "mode": "local",
         "text": "local C=ThePlayer.HUD.controls if C.bl then C.bl:Kill() C.bl=nil end local T=C.right_root local b=T:AddChild(require[[widgets/imagebutton]]([[images/global.xml]],[[square.tex]])) C.bl=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetPosition((W*0.8479-w.x)/k,(H*0.3731-w.y)/k) b:Hide() --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hv-tj28m",
+        "id": "part-my1qqhr2-hj1mt",
         "label": "Update the button based on equipped teleport staff",
         "mode": "local",
         "text": "local P=ThePlayer if P._blt then P._blt:Cancel() end P._blt=P:DoPeriodicTask(.4,function() local b=P.HUD.controls.bl if not b then return end local I=P.replica.inventory local o=I:GetOverflowContainer() local f for _,s in ipairs{I:GetItems(),I:GetEquips(),o and o:GetItems() or {}} do for _,v in pairs(s) do if v.prefab==[[orangestaff]] then f=v end end end if f then if not b.shown then local r=f.replica.inventoryitem b:SetTextures(r:GetAtlas(),r:GetImage()) b:Show() end elseif b.shown then b:Hide() end end) --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-qgttx",
+        "id": "part-my1qqhr2-hg8c3",
         "label": "Define the staff auto-swap and client-side teleport (no host needed)",
         "mode": "local",
         "text": "MW_BG=rawget(_G,[[MW_BG]]) or 3 local P=ThePlayer local old=rawget(_G,[[MW_BQ]]) if old and old.task then old.task:Cancel() end local Q={} MW_BQ=Q local HD=EQUIPSLOTS.HANDS local function inv() return P.replica.inventory end local function hand() local I=inv() return I and I:GetEquippedItem(HD) end local function busy() return P:HasTag([[busy]]) or (P.sg~=nil and P.sg:HasStateTag([[busy]])) end local function ok(i) return i and i:IsValid() end function Q.find() local I=inv() if not I then return end local e=hand() if e and e.prefab==[[orangestaff]] then return e,true end local o=I:GetOverflowContainer() for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==[[orangestaff]] then return v,false end end end end function Q.use(i) local I=inv() if I and ok(i) then I:UseItemFromInvTile(i) end Q.lt=GetTime() end function Q.send(a,c) local pc=P.components.playercontroller local good=pcall(function() pc:RemoteRightClick(ACTIONS.BLINK.code,Vector3(a,0,c)) end) if not good then pcall(SendRPCToServer,RPC.RightClick,ACTIONS.BLINK.code,a,c) end end function Q.run() if not Q.task then Q.task=P:DoPeriodicTask(FRAMES,Q.tick) end end function Q.done() Q.mode=nil Q.swapped=false Q.prev=nil Q.st=nil if Q.task then Q.task:Cancel() Q.task=nil end end function Q.begin() local st,eq=Q.find() if not st then pcall(function() P.components.talker:Say([[No staff]],2) end) return false end Q.st=st if not Q.swapped and not eq then Q.prev=hand() or false Q.swapped=true end Q.mode=[[aim]] Q.t0=GetTime() Q.run() return true end function Q.fire(a,c) if Q.mode~=[[aim]] then return end Q.tx,Q.tz=a,c Q.mode=[[fire]] Q.t0=GetTime() end function Q.cancel() if Q.mode==[[aim]] or Q.mode==[[fire]] then Q.mode=[[restore]] Q.t0=GetTime() end end function Q.tick() local m=Q.mode if not m then return Q.done() end local now=GetTime() local b=busy() local h=hand() local st=Q.st if not ok(st) then st=Q.find() Q.st=st end if m==[[aim]] or m==[[fire]] then if not st then Q.mode=[[restore]] Q.t0=now return end if h==st then if m==[[fire]] and not b then Q.send(Q.tx,Q.tz) local p=P:GetPosition() Q.px,Q.pz=p.x,p.z Q.mode=[[sent]] Q.t0=now Q.seen=false end elseif not b and now-(Q.lt or 0)>.15 then Q.use(st) end if Q.mode==[[fire]] and now-Q.t0>2.5 then Q.mode=[[restore]] Q.t0=now end return end if m==[[sent]] then if b then Q.seen=true end local p=P:GetPosition() local d=(p.x-Q.px)^2+(p.z-Q.pz)^2 if ((Q.seen or d>4) and not b) or now-Q.t0>1.5 then Q.mode=[[restore]] Q.t0=now end return end if not Q.swapped or not st or h~=st then return Q.done() end local pv=Q.prev if pv and not ok(pv) then pv=false end if not b and now-(Q.lt or 0)>.15 then Q.use(pv or st) end if now-Q.t0>3 then Q.done() end end --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-9w8no",
+        "id": "part-my1qqhr2-0f2e1",
         "label": "Create the targeting reticule",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.HUD.controls if C.bm then C.bm:Kill() end if P._br and P._br:IsValid() then P._br:Remove() end local r=SpawnPrefab([[reticule]]) r:Hide() P._br=r local m=C:AddChild(require[[widgets/image]]([[images/global.xml]],[[square.tex]])) C.bm=m m:SetClickable(false) m:ScaleToSize(22,22) m:Hide() local A={} P._bA=A local W,H=TheSim:GetScreenSize() A.f=function(x,y) local now=GetTime() local dx,dy=x-A.lx,y-A.ly local s=math.sqrt(dx*dx+dy*dy)/H/math.max(now-A.lt,.03) local t=math.max(0,math.min(1,(s-.1)/1.1)) A.g=A.g+(1+4*t-A.g)*.5 A.u=math.max(0,math.min(W,A.u+dx*A.g)) A.v=math.max(0,math.min(H,A.v+dy*A.g)) A.lx,A.ly,A.lt=x,y,now local u,v=A.u,A.v local a,_,c=TheSim:ProjectScreenPos(u,v) if a and P._blAdj then a,c=P._blAdj(a,c) end return a,c,u,v end --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-9cryi",
+        "id": "part-my1qqhr2-hvd3c",
         "label": "Manage reticule, aim markers and the staff swap",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls local A=P._bA local m=C.bm local H=select(2,TheSim:GetScreenSize()) for _,h in ipairs(rawget(_G,[[MW_BH]]) or {}) do h:Remove() end local function N(x,y) local b=C.bl local q=b and b.shown and b:GetWorldPosition() return q and (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end MW_BH={TheInput:AddTouchStartHandler(function(i,x,y) local Q=rawget(_G,[[MW_BQ]]) if Q and N(x,y) and Q.begin() then A.i=i A.sx,A.sy=x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.u,A.v,A.lx,A.ly,A.lt,A.g=A.px,A.py,x,y,GetTime(),1 end end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end A.i=nil m:Hide() local r=P._br if r and r:IsValid() then r:Hide() end local Q=rawget(_G,[[MW_BQ]]) if not Q then return end if N(x,y) then Q.cancel() return end local a,c=A.f(x,y) if a and TheWorld.Map:IsPassableAtPoint(a,0,c) then Q.fire(a,c) else Q.cancel() end end)} --M",
+        "text": "local P=ThePlayer local C=P.HUD.controls local A=P._bA local m=C.bm local H=select(2,TheSim:GetScreenSize()) for _,h in ipairs(rawget(_G,[[MW_BH]]) or {}) do h:Remove() end local function N(x,y) local b=C.bl local q=b and b.shown and b:GetWorldPosition() return q and (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end MW_BH={TheInput:AddTouchStartHandler(function(i,x,y) local Q=rawget(_G,[[MW_BQ]]) if A.i==i then A.i=nil end if Q and N(x,y) and Q.begin() then A.i,A.x,A.y=i,x,y A.sx,A.sy=x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.u,A.v,A.lx,A.ly,A.lt,A.g=A.px,A.py,x,y,GetTime(),1 end end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end A.i=nil m:Hide() local r=P._br if r and r:IsValid() then r:Hide() end local Q=rawget(_G,[[MW_BQ]]) if not Q then return end if N(x,y) then Q.cancel() return end local a,c=A.f(x,y) if a and TheWorld.Map:IsPassableAtPoint(a,0,c) then Q.fire(a,c) else Q.cancel() end end),TheInput:AddTouchMoveHandler(function(i,x,y) if A.i==i then A.x,A.y=x,y end end),TheInput:AddTouchCancelHandler(function(i) if A.i~=i then return end A.i=nil m:Hide() if P._br and P._br:IsValid() then P._br:Hide() end local Q=rawget(_G,[[MW_BQ]]) if Q then Q.cancel() end end)} --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-r4pkl",
+        "id": "part-my1qqhr2-dqyys",
         "label": "Update the aim position and perform the teleport",
         "mode": "local",
-        "text": "local P=ThePlayer local C=P.HUD.controls local m=C.bm local A=P._bA local wp=C:GetWorldPosition() local sc=C:GetScale().x if P._bat then P._bat:Cancel() end P._bat=P:DoPeriodicTask(.03,function() if not A.i then return end local p=TheInput:GetScreenPosition() local a,c,u,v=A.f(p.x,p.y) if not a then return end local ok=TheWorld.Map:IsPassableAtPoint(a,0,c) local r=P._br if r and r:IsValid() then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() else m:SetPosition((u-wp.x)/sc,(v-wp.y)/sc) m:SetTint(ok and 0 or 1,ok and 1 or 0,.2,.9) m:Show() end end) --M",
+        "text": "local P=ThePlayer local C=P.HUD.controls local m=C.bm local A=P._bA local wp=C:GetWorldPosition() local sc=C:GetScale().x if P._bat then P._bat:Cancel() end P._bat=P:DoPeriodicTask(.03,function() if not A.i then return end local a,c,u,v=A.f(A.x,A.y) if not a then return end local ok=TheWorld.Map:IsPassableAtPoint(a,0,c) local r=P._br if r and r:IsValid() then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() else m:SetPosition((u-wp.x)/sc,(v-wp.y)/sc) m:SetTint(ok and 0 or 1,ok and 1 or 0,.2,.9) m:Show() end end) --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-sqi9q",
+        "id": "part-my1qqhr2-k11ds",
         "label": "Stop the context action button from telepoofing",
         "mode": "local",
-        "text": "local P=ThePlayer local K=P.components.playeractionpicker K._mwbo=K._mwbo or K.GetPointActions K.GetPointActions=function(s,pos,item,...) local r=K._mwbo(s,pos,item,...) if r and item and item.prefab==\"orangestaff\" then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end --M",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker K._mwbo=K._mwbo or K.GetPointActions K.GetPointActions=function(s,pos,item,...) local r=K._mwbo(s,pos,item,...) if r and item and item.prefab==\"orangestaff\" then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end local pc=P.components.playercontroller local function never() return true end local function off(rc) if not rc then return end if not rc._mwoff then rc._mwoff=true rc.CreateReticule=function() end rc.ShouldHide=never end if rc.reticule then rc:DestroyReticule() end end if P._mwr33 then P._mwr33:Cancel() end P._mwr33=P:DoPeriodicTask(.1,function() local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and (e.prefab==\"orangestaff\") then off(e.components.reticule) end local rc=pc.reticule local n=rc and rc.inst and rc.inst.prefab if n and (n==\"orangestaff\") then off(rc) end end) --M",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-j95rp",
+        "id": "part-my1qqhr2-to2dc",
         "label": "Optional Restore vanilla telepoof action",
         "mode": "local",
-        "text": "local K=ThePlayer.components.playeractionpicker if K._mwbo then K.GetPointActions=K._mwbo K._mwbo=nil end --RUN",
+        "text": "local K=ThePlayer.components.playeractionpicker if K._mwbo then K.GetPointActions=K._mwbo K._mwbo=nil end if ThePlayer._mwr33 then ThePlayer._mwr33:Cancel() end --RUN",
         "placer": false
       },
       {
-        "id": "part-my11f9hw-vlr80",
+        "id": "part-my1qqhr2-mxxlk",
         "label": "Optional Limit telepoofs to range and land on the near side",
         "mode": "local",
         "text": "local P=ThePlayer P._blAdj=function(a,c) local x,_,z=P.Transform:GetWorldPosition() local dx,dz=a-x,c-z local len=math.sqrt(dx*dx+dz*dz) local d=math.min(len,35.5) while d>1 do local X,Z=x+dx*d/len,z+dz*d/len if TheWorld.Map:IsPassableAtPoint(X,0,Z) then return X,Z end d=d-.5 end end --M",
@@ -1408,61 +1402,61 @@
     ]
   },
   {
-    "id": "clip-my03wxmy-22w0q",
+    "id": "clip-my1qrp0k-x1y2o",
     "number": "40",
     "label": "STAR AND MOON CALLER MANUAL AIMING",
     "parts": [
       {
-        "id": "part-my03wxmy-dayet",
+        "id": "part-my1qrp0k-4ar5v",
         "label": "Create the caller aim button, shown only while equipped",
         "mode": "local",
         "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sc then P._sc:Kill() end local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sc=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetPosition((W*.8479-w.x)/k,(H*.5-w.y)/k) b:Hide() if P._sct then P._sct:Cancel() end local last P._sct=P:DoPeriodicTask(.2,function() local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and (e.prefab==\"yellowstaff\" or e.prefab==\"opalstaff\") then if last~=e.prefab then last=e.prefab local i=e.replica.inventoryitem b:SetTextures(i:GetAtlas(),i:GetImage()) end if not b.shown then b:Show() end else b:Hide() end end) --M",
         "placer": false
       },
       {
-        "id": "part-my03wxmy-qoeec",
+        "id": "part-my1qrp0k-p660w",
         "label": "Aim and cast with the caller button",
         "mode": "local",
-        "text": "local P=ThePlayer if P._scr and P._scr:IsValid() then P._scr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._scr=r for _,h in ipairs(rawget(_G,\"MW_SH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sc if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local g=rawget(_G,\"MW_BG\") or 3 local u=math.max(0,math.min(W,A.px+(x-A.sx)*g)) local v=math.max(0,math.min(H,A.py+(y-A.sy)*g)) local a,_,c=TheSim:ProjectScreenPos(u,v) return a,c end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_SH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy=i,x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.task=P:DoPeriodicTask(.03,function() if not P._sc.shown then return stop() end local s=TheInput:GetScreenPosition() local a,c=point(s.x,s.y) if a then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(0,1,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sc.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) if a then SendRPCToServer(RPC.RightClick,ACTIONS.CASTSPELL.code,a,c) end end)} --M",
+        "text": "local P=ThePlayer if P._scr and P._scr:IsValid() then P._scr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._scr=r for _,h in ipairs(rawget(_G,\"MW_SH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sc if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local g=rawget(_G,\"MW_BG\") or 3 local u=math.max(0,math.min(W,A.px+(x-A.sx)*g)) local v=math.max(0,math.min(H,A.py+(y-A.sy)*g)) local a,_,c=TheSim:ProjectScreenPos(u,v) return a,c end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_SH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i==i then stop() end if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy,A.x,A.y=i,x,y,x,y local p=P:GetPosition() A.px,A.py=TheSim:GetScreenPos(p.x,0,p.z) A.task=P:DoPeriodicTask(.03,function() if not P._sc.shown then return stop() end local a,c=point(A.x,A.y) if a then r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(0,1,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sc.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) if a then SendRPCToServer(RPC.RightClick,ACTIONS.CASTSPELL.code,a,c) end end),TheInput:AddTouchMoveHandler(function(i,x,y) if A.i==i then A.x,A.y=x,y end end),TheInput:AddTouchCancelHandler(function(i) if A.i==i then stop() end end)} --M",
         "placer": false
       },
       {
-        "id": "part-my03wxmy-cbjln",
+        "id": "part-my1qrp0k-wrmyq",
         "label": "Stop the context action button from casting",
         "mode": "local",
-        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointActions~=K._mwscw then local base=K.GetPointActions K._mwscw=function(s,pos,item,...) local r=base(s,pos,item,...) if r and item and (item.prefab==\"yellowstaff\" or item.prefab==\"opalstaff\") then for i=#r,1,-1 do if r[i].action==ACTIONS.CASTSPELL then table.remove(r,i) end end end return r end K.GetPointActions=K._mwscw end --M",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointActions~=K._mwscw then local base=K.GetPointActions K._mwscw=function(s,pos,item,...) local r=base(s,pos,item,...) if r and item and (item.prefab==\"yellowstaff\" or item.prefab==\"opalstaff\") then for i=#r,1,-1 do if r[i].action==ACTIONS.CASTSPELL then table.remove(r,i) end end end return r end K.GetPointActions=K._mwscw end local pc=P.components.playercontroller local function never() return true end local function off(rc) if not rc then return end if not rc._mwoff then rc._mwoff=true rc.CreateReticule=function() end rc.ShouldHide=never end if rc.reticule then rc:DestroyReticule() end end if P._mwr40 then P._mwr40:Cancel() end P._mwr40=P:DoPeriodicTask(.1,function() local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and (e.prefab==\"yellowstaff\" or e.prefab==\"opalstaff\") then off(e.components.reticule) end local rc=pc.reticule local n=rc and rc.inst and rc.inst.prefab if n and (n==\"yellowstaff\" or n==\"opalstaff\") then off(rc) end end) --M",
         "placer": false
       }
     ]
   },
   {
-    "id": "clip-my111q5u-c9bar",
+    "id": "clip-my1qs9ro-cfzp9",
     "number": "41",
     "label": "WORTOX SOUL HOP MANUAL AIMING",
     "parts": [
       {
-        "id": "part-my111q5v-y73p4",
+        "id": "part-my1qs9ro-8sz1w",
         "label": "Create the soul hop aim button, shown while you have souls",
         "mode": "local",
         "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sh then P._sh:Kill() end local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sh=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetTextures(GetInventoryItemAtlas(\"wortox_soul.tex\"),\"wortox_soul.tex\") b:SetPosition((W*.8479-w.x)/k,(H*.63-w.y)/k) b:Hide() if P._sht then P._sht:Cancel() end P._sht=P:DoPeriodicTask(.2,function() if P.prefab==\"wortox\" and P.CanSoulhop and P:CanSoulhop() then if not b.shown then b:Show() end else b:Hide() end end) --M:wortox",
         "placer": false
       },
       {
-        "id": "part-my111q5v-99m3x",
+        "id": "part-my1qs9ro-qm549",
         "label": "Aim and soul hop with the button",
         "mode": "local",
-        "text": "local P=ThePlayer if P._shr and P._shr:IsValid() then P._shr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._shr=r for _,h in ipairs(rawget(_G,\"MW_WH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sh if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local now=GetTime() local dx,dy=x-A.lx,y-A.ly local s=math.sqrt(dx*dx+dy*dy)/H/math.max(now-A.lt,.03) local t=math.max(0,math.min(1,(s-.1)/1.1)) A.g=A.g+(1+4*t-A.g)*.5 A.u=math.max(0,math.min(W,A.u+dx*A.g)) A.v=math.max(0,math.min(H,A.v+dy*A.g)) A.lx,A.ly,A.lt=x,y,now local u,v=A.u,A.v local a,_,c=TheSim:ProjectScreenPos(u,v) if a and P._shAdj then a,c=P._shAdj(a,c) end return a,c end local function can(a,c) return P:CanBlinkTo(Vector3(a,0,c)) end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_WH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy=i,x,y local p=P:GetPosition() A.u,A.v=TheSim:GetScreenPos(p.x,0,p.z) A.lx,A.ly,A.lt,A.g=x,y,GetTime(),1 A.task=P:DoPeriodicTask(.03,function() if not P._sh.shown then return stop() end local s=TheInput:GetScreenPosition() local a,c=point(s.x,s.y) if a then r.Transform:SetPosition(a,0,c) local ok=can(a,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sh.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and e.prefab==\"orangestaff\" then P.components.talker:Say(\"Unequip the Lazy Explorer first\",2) return end if a and can(a,c) then SendRPCToServer(RPC.RightClick,ACTIONS.BLINK.code,a,c) end end)} --M:wortox",
+        "text": "local P=ThePlayer if P._shr and P._shr:IsValid() then P._shr:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._shr=r for _,h in ipairs(rawget(_G,\"MW_WH\") or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local A={} local function on(x,y) local b=P._sh if not (b and b.shown) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local now=GetTime() local dx,dy=x-A.lx,y-A.ly local s=math.sqrt(dx*dx+dy*dy)/H/math.max(now-A.lt,.03) local t=math.max(0,math.min(1,(s-.1)/1.1)) A.g=A.g+(1+4*t-A.g)*.5 A.u=math.max(0,math.min(W,A.u+dx*A.g)) A.v=math.max(0,math.min(H,A.v+dy*A.g)) A.lx,A.ly,A.lt=x,y,now local u,v=A.u,A.v local a,_,c=TheSim:ProjectScreenPos(u,v) if a and P._shAdj then a,c=P._shAdj(a,c) end return a,c end local function can(a,c) return P:CanBlinkTo(Vector3(a,0,c)) end local function stop() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end MW_WH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i==i then stop() end if A.i or not on(x,y) then return end stop() A.i,A.sx,A.sy,A.x,A.y=i,x,y,x,y local p=P:GetPosition() A.u,A.v=TheSim:GetScreenPos(p.x,0,p.z) A.lx,A.ly,A.lt,A.g=x,y,GetTime(),1 A.task=P:DoPeriodicTask(.03,function() if not P._sh.shown then return stop() end local a,c=point(A.x,A.y) if a then r.Transform:SetPosition(a,0,c) local ok=can(a,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() end end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=P._sh.shown and not on(x,y) stop() if not go then return end local a,c=point(x,y) local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e and e.prefab==\"orangestaff\" then P.components.talker:Say(\"Unequip the Lazy Explorer first\",2) return end if a and can(a,c) then SendRPCToServer(RPC.RightClick,ACTIONS.BLINK.code,a,c) end end),TheInput:AddTouchMoveHandler(function(i,x,y) if A.i==i then A.x,A.y=x,y end end),TheInput:AddTouchCancelHandler(function(i) if A.i==i then stop() end end)} --M:wortox",
         "placer": false
       },
       {
-        "id": "part-my111q5v-eo3n4",
+        "id": "part-my1qs9ro-4exgf",
         "label": "Optional Hide the vanilla soul hop action",
         "mode": "local",
-        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointSpecialActions~=K._mwwh then local base=K.GetPointSpecialActions K._mwwh=function(s,pos,item,...) local r=base(s,pos,item,...) if r and not item and not P.checkingmapactions then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end K.GetPointSpecialActions=K._mwwh end --M:wortox",
+        "text": "local P=ThePlayer local K=P.components.playeractionpicker if K.GetPointSpecialActions~=K._mwwh then local base=K.GetPointSpecialActions K._mwwh=function(s,pos,item,...) local r=base(s,pos,item,...) if r and not item and not P.checkingmapactions then for i=#r,1,-1 do if r[i].action==ACTIONS.BLINK then table.remove(r,i) end end end return r end K.GetPointSpecialActions=K._mwwh end local pc=P.components.playercontroller local function never() return true end local function off(rc) if not rc then return end if not rc._mwoff then rc._mwoff=true rc.CreateReticule=function() end rc.ShouldHide=never end if rc.reticule then rc:DestroyReticule() end end if P._mwr41 then P._mwr41:Cancel() end P._mwr41=P:DoPeriodicTask(.1,function() if P.prefab==\"wortox\" then off(P.components.reticule) local rc=pc.reticule if rc and rc.inst==P then off(rc) end end end) --M:wortox",
         "placer": false
       },
       {
-        "id": "part-my111q5v-gmesc",
+        "id": "part-my1qs9ro-330py",
         "label": "Optional Limit hops to range and land on the near side",
         "mode": "local",
         "text": "local P=ThePlayer P._shAdj=function(a,c) local x,_,z=P.Transform:GetWorldPosition() local dx,dz=a-x,c-z local len=math.sqrt(dx*dx+dz*dz) local d=math.min(len,35.5) while d>1 do local X,Z=x+dx*d/len,z+dz*d/len if P:CanBlinkTo(Vector3(X,0,Z)) then return X,Z end d=d-.5 end end --M:wortox",
@@ -1471,22 +1465,43 @@
     ]
   },
   {
-    "id": "clip-my0xilps-p9enh",
+    "id": "clip-my1qsmw1-8kzd8",
     "number": "42",
     "label": "WORTOX QUICK SOUL DROP",
     "parts": [
       {
-        "id": "part-my0xilps-e3260",
+        "id": "part-my1qsmw1-qicf5",
         "label": "Create the soul drop button, shown while you have souls",
         "mode": "local",
         "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sd then P._sd:Kill() end local Im=require(\"widgets/image\") local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sd=b b.scale_on_focus=false local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local s=b.image:GetSize()*1.4/k local a=b:AddChild(Im(\"images/global_redux.xml\",\"arrow2_left.tex\")) a:ScaleToSize(s,s) a:SetRotation(-90) a:SetTint(1,.15,.15,1) a:SetClickable(false) local i=b:AddChild(Im(GetInventoryItemAtlas(\"wortox_soul.tex\"),\"wortox_soul.tex\")) i:ScaleToSize(s*.65,s*.65) i:SetClickable(false) b:SetPosition((W*.8479-w.x)/k,(H*.76-w.y)/k) b:Hide() if P._sdt then P._sdt:Cancel() end P._sdt=P:DoPeriodicTask(.2,function() if P.prefab==\"wortox\" and P.replica.inventory:Has(\"wortox_soul\",1) then if not b.shown then b:Show() end else b:Hide() end end) --M:wortox",
         "placer": false
       },
       {
-        "id": "part-my0xilps-ilvh2",
+        "id": "part-my1qsmw1-hk7uq",
         "label": "Tap to drop one soul, hold to keep dropping",
         "mode": "local",
         "text": "local P=ThePlayer for _,h in ipairs(rawget(_G,\"MW_DH\") or {}) do h:Remove() end if P._sdh then P._sdh:Cancel() P._sdh=nil end local H=select(2,TheSim:GetScreenSize()) local id local function on(x,y) local b=P._sd if not (b and b.shown and not rawget(_G,\"MW_BP_SCREEN\")) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local pc=P.components.playercontroller if pc.DoDirectWalking~=pc._mwsdw then local base=pc.DoDirectWalking pc._mwsdw=function(c,...) if GetTime()<(P._sdPause or 0) then return end return base(c,...) end pc.DoDirectWalking=pc._mwsdw end local function halt() P._sdPause=GetTime()+.6 if pc.directwalking then local l=P.components.locomotor if l then l:Stop() else pc:RemoteStopWalking() end pc.directwalking=false end end local function stop() if id then P._sdPause=GetTime()+.25 end id=nil if P._sdh then P._sdh:Cancel() P._sdh=nil end end local function drop() local I=P.replica.inventory local o=I:GetOverflowContainer() for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==\"wortox_soul\" then I:DropItemFromInvTile(v,DROP_MODES.ONE) return end end end end MW_DH={TheInput:AddTouchStartHandler(function(i,x,y) if id or not on(x,y) then return end id=i halt() P:DoTaskInTime(.1,drop) P._sdh=P:DoPeriodicTask(.4,function() if P._sd.shown and not rawget(_G,\"MW_BP_SCREEN\") then halt() drop() else stop() end end,.5) end),TheInput:AddTouchEndHandler(function(i) if i==id then stop() end end)} --M:wortox",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-my1qszkp-xplct",
+    "number": "43",
+    "label": "AREA CAST AND THROW MANUAL AIMING",
+    "parts": [
+      {
+        "id": "part-my1qszkp-fnrvm",
+        "label": "Aim and cast button for area attacks and throwables",
+        "mode": "local",
+        "text": "local P=ThePlayer local T=P.HUD.controls.right_root if P._sa then P._sa:Kill() end local b=T:AddChild(require(\"widgets/imagebutton\")(\"images/global.xml\",\"square.tex\")) P._sa=b b.scale_on_focus=false local pc=P.components.playercontroller if pc.DoDirectWalking~=pc._mwapw then local base=pc.DoDirectWalking pc._mwapw=function(c,...) if GetTime()<(P._saPause or 0) then return end return base(c,...) end pc.DoDirectWalking=pc._mwapw end local W,H=TheSim:GetScreenSize() local w=T:GetWorldPosition() local k=T:GetWorldScale().x b.image:SetScale(1.4/k) b:SetImageNormalColour(1,1,1,0) b:SetImageFocusColour(1,1,1,0) b:SetImageDisabledColour(1,1,1,0) local ic=b:AddChild(require(\"widgets/image\")(\"images/global.xml\",\"square.tex\")) ic:SetClickable(false) b:SetPosition((W*.8479-w.x)/k,(H*.24-w.y)/k) b:Hide() if P._sar and P._sar:IsValid() then P._sar:Remove() end local r=SpawnPrefab(\"reticule\") r:Hide() P._sar=r for _,h in ipairs(rawget(_G,\"MW_AH\") or {}) do h:Remove() end local act,item,last,special local A={} local FAR={} local rng local function find() local K=P.components.playeractionpicker local x,_,z=P.Transform:GetWorldPosition() local pos=Vector3(x+4,0,z) local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e then local t=e.components.aoetargeting if t then if t:IsEnabled() then return e,ACTIONS.CASTAOE,FAR[e.prefab] or (t.GetRange and t:GetRange()) or 8 end return end for _,v in ipairs((K._mwgb or K.GetPointActions)(K,pos,e,true) or {}) do if v.action==ACTIONS.TOSS then return e,v.action,FAR[e.prefab] or v.distance or 8 end end end for _,v in ipairs((K._mwsp or K.GetPointSpecialActions)(K,pos,nil,true) or {}) do if v.action==ACTIONS.TACKLE then return nil,v.action,8,true end if v.action==ACTIONS.TOSS and e then return e,v.action,8,true end end end local function reach() return (rng or 8)-.1 end local function unring() if P._saring and P._saring:IsValid() then P._saring:Remove() end P._saring=nil end unring() local function ring() local g=CreateEntity() g.entity:SetCanSleep(false) g.persists=false g.entity:AddTransform() g.entity:AddAnimState() g:AddTag(\"FX\") g:AddTag(\"NOCLICK\") local s=1.008*math.sqrt(reach()*300/1900) g.Transform:SetScale(s,s,s) local m=g.AnimState m:SetBank(\"firefighter_placement\") m:SetBuild(\"firefighter_placement\") m:PlayAnimation(\"idle\") m:SetLightOverride(1) m:SetOrientation(ANIM_ORIENTATION.OnGround) m:SetLayer(LAYER_WORLD) m:SetSortOrder(3) m:SetAddColour(0,.2,.5,0) g.Transform:SetPosition(P.Transform:GetWorldPosition()) P._saring=g end local function stop() unring() A.i=nil r:Hide() if A.task then A.task:Cancel() A.task=nil end end if P._sat then P._sat:Cancel() end P._sat=P:DoPeriodicTask(.2,function() item,act,rng,special=find() if act then local key=item and item.replica.inventoryitem:GetImage() or \"moose\" if last~=key then last=key if item then local v=item.replica.inventoryitem ic:SetTexture(v:GetAtlas(),v:GetImage()) else ic:SetTexture(GetInventoryItemAtlas(\"wereitem_moose.tex\"),\"wereitem_moose.tex\") end ic:ScaleToSize(64*1.4/k,64*1.4/k) end if not b.shown then b:Show() end elseif b.shown then b:Hide() stop() end end) local function on(x,y) if not (b.shown and not rawget(_G,\"MW_BP_SCREEN\")) then return false end local q=b:GetWorldPosition() return (q.x-x)^2+(q.y-y)^2<(.06*H)^2 end local function point(x,y) local now=GetTime() local dx,dy=x-A.lx,y-A.ly local s=math.sqrt(dx*dx+dy*dy)/H/math.max(now-A.lt,.03) local f=math.max(0,math.min(1,(s-.1)/1.1)) A.g=A.g+(1+4*f-A.g)*.5 A.u=math.max(0,math.min(W,A.u+dx*A.g)) A.v=math.max(0,math.min(H,A.v+dy*A.g)) A.lx,A.ly,A.lt=x,y,now local a,_,c=TheSim:ProjectScreenPos(A.u,A.v) if a then local px,_,pz=P.Transform:GetWorldPosition() local ex,ez=a-px,c-pz local d=math.sqrt(ex*ex+ez*ez) local m=reach() if d>m then a,c=px+ex*m/d,pz+ez*m/d end end return a,c end MW_AH={TheInput:AddTouchStartHandler(function(i,x,y) if A.i==i then stop() end if A.i or not on(x,y) then return end A.i,A.x,A.y=i,x,y local p=P:GetPosition() A.u,A.v=TheSim:GetScreenPos(p.x,0,p.z) A.lx,A.ly,A.lt,A.g=x,y,GetTime(),1 if act~=ACTIONS.TACKLE then pcall(ring) end A.task=P:DoPeriodicTask(.03,function() if P._saring then P._saring.Transform:SetPosition(P.Transform:GetWorldPosition()) end local a,c=point(A.x,A.y) if not a then return end local t=item and item.components.aoetargeting local ok=(t and t.alwaysvalid) or TheWorld.Map:IsPassableAtPoint(a,0,c,t and t.allowwater) or act==ACTIONS.TOSS r.Transform:SetPosition(a,0,c) r.AnimState:SetMultColour(ok and 0 or 1,ok and 1 or 0,.2,1) r:Show() end) end),TheInput:AddTouchEndHandler(function(i,x,y) if A.i~=i then return end local go=act and not on(x,y) stop() if not go then return end local a,c=point(x,y) if not a then return end local todo,sp=act,special P._saPause=GetTime()+.8 if pc.directwalking then local l=P.components.locomotor if l then l:Stop() end pc:RemoteStopWalking() pc.directwalking=false end P:DoTaskInTime(.1,function() if sp then SendRPCToServer(RPC.ControllerAltActionButtonPoint,todo.code,a,c,true,nil,true) else SendRPCToServer(RPC.RightClick,todo.code,a,c) end end) end),TheInput:AddTouchMoveHandler(function(i,x,y) if A.i==i then A.x,A.y=x,y end end),TheInput:AddTouchCancelHandler(function(i) if A.i==i then stop() end end)} --M",
+        "placer": false
+      },
+      {
+        "id": "part-my1qszkp-6wo0t",
+        "label": "Optional Hide the context action for area attacks and throwables",
+        "mode": "local",
+        "text": "local P=ThePlayer local pc=P.components.playercontroller pc.ShouldSpecialAOETargeting=function() return false end pc.TryAOETargeting=function() return false end local K=P.components.playeractionpicker if K.GetPointActions~=K._mwaow then local base=K.GetPointActions K._mwgb=base K._mwaow=function(s,pos,item,...) local r=base(s,pos,item,...) if r and item then for i=#r,1,-1 do if r[i].action==ACTIONS.CASTAOE or r[i].action==ACTIONS.TOSS then table.remove(r,i) end end end return r end K.GetPointActions=K._mwaow end if K.GetPointSpecialActions~=K._mwspw then local base=K.GetPointSpecialActions K._mwsp=base K._mwspw=function(s,...) local r=base(s,...) if r then for i=#r,1,-1 do if r[i].action==ACTIONS.TACKLE or r[i].action==ACTIONS.TOSS then table.remove(r,i) end end end return r end K.GetPointSpecialActions=K._mwspw end local function never() return true end local function off(rc) if not rc then return end if not rc._mwoff then rc._mwoff=true rc.CreateReticule=function() end rc.ShouldHide=never end if rc.reticule then rc:DestroyReticule() end end if P._sarh then P._sarh:Cancel() end P._sarh=P:DoPeriodicTask(.1,function() local e=P.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) if e then off(e.components.reticule) end local mine=P.components.reticule local torch=e and e:HasTag(\"special_action_toss\") if mine and (torch or mine.reticuleprefab==\"reticuleline2\") then off(mine) end local rc=pc.reticule if rc and (torch or rc.inst~=P) then off(rc) end end) --M",
         "placer": false
       }
     ]
@@ -1514,6 +1529,19 @@
         "id": "part-96",
         "mode": "local",
         "text": "local P=ThePlayer local pc=P.components.playercontroller local lo=P.components.locomotor local function block(a) if a and a.action==ACTIONS.PICKUP and a.target and a.target.prefab==\"winona_storage_robot\" and P.prefab~=\"winona\" then pcall(function() local t=STRINGS.CHARACTERS local c=t[P.prefab:upper()] or t.GENERIC P.components.talker:Say(c.ACTIONFAIL_GENERIC or t.GENERIC.ACTIONFAIL_GENERIC or \"I can't do that\",2) end) return true end end pc._wb=block if not pc._wD then local D=pc.DoAction pc._wD=D pc.DoAction=function(s,a,...) if block(a) then return end return D(s,a,...) end end if lo and not lo._wP then local L=lo.PushAction lo._wP=L lo.PushAction=function(s,a,...) if block(a) then return end return L(s,a,...) end end --M",
+        "placer": false
+      }
+    ]
+  },
+  {
+    "id": "clip-mxmn0vza-0l8i3",
+    "number": "M3",
+    "label": "FADED BUTTONS",
+    "parts": [
+      {
+        "id": "part-mxmn0vza-992pf",
+        "mode": "local",
+        "text": "local P=ThePlayer local q=.35 local function walk(w,d) if d>9 then return end for c in pairs(w.children or {}) do if tostring(c.name)==[[ActionControls]] then for b in pairs(c.children) do if b.name==[[BUTTON]] then for im in pairs(b.children) do if im.SetTint then im._fd=im._fd or im.SetTint im.SetTint=function(s,r,g,bl,al) return s._fd(s,r,g,bl,(al or 1)*q) end pcall(im.SetTint,im,1,1,1,1) end end end end else walk(c,d+1) end end end walk(P.HUD,0) --M",
         "placer": false
       }
     ]
@@ -1630,19 +1658,6 @@
         "id": "part-29",
         "mode": "local",
         "text": "ConsoleScreenSettings:Reset()",
-        "placer": false
-      }
-    ]
-  },
-  {
-    "id": "clip-mxmn0vza-0l8i3",
-    "number": "M11",
-    "label": "FADED BUTTONS",
-    "parts": [
-      {
-        "id": "part-mxmn0vza-992pf",
-        "mode": "local",
-        "text": "local P=ThePlayer local q=.35 local function walk(w,d) if d>9 then return end for c in pairs(w.children or {}) do if tostring(c.name)==[[ActionControls]] then for b in pairs(c.children) do if b.name==[[BUTTON]] then for im in pairs(b.children) do if im.SetTint then im._fd=im._fd or im.SetTint im.SetTint=function(s,r,g,bl,al) return s._fd(s,r,g,bl,(al or 1)*q) end pcall(im.SetTint,im,1,1,1,1) end end end end else walk(c,d+1) end end end walk(P.HUD,0) --M",
         "placer": false
       }
     ]

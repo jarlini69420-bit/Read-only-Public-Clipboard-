@@ -36,7 +36,7 @@ local APPLY_MARK = "MW_BP_APPLY_V" -- present in the one-line apply snippet; als
 local APPLY_OLD = { "mw_bp_apply", "MW_BP_APPLY_V", "MW_BP_CHATHOOK" }
 local APPLY_OLD_HEAD = 'LTheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then'
 
-local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",6) TheSim:GetPersistentString("mw_bp_mult",function(o0,s0)local t0={}if o0 and s0 then for l in s0:gmatch("[^\\n]+") do local k,v=l:match("^([^=]+)=([%d%.]+)$") if k then t0[k]=tonumber(v) end end end rawset(_G,"MW_BP_SCALE",t0) end) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=(rawget(_G,"MW_BP_POS") or t)[label] local sc=(rawget(_G,"MW_BP_SCALE") or {})[label] if (o or sc) and isW(w) then if sc then pcall(function() local b=w.MW_bs if not b then b=(type(w.normal_scale)=="table" and w.normal_scale[1]) or w:GetScale().x w.MW_bs=b end local v=b*sc if type(w.normal_scale)=="table" then local fr=1 if type(w.focus_scale)=="table" and w.normal_scale[1]~=0 then fr=w.focus_scale[1]/w.normal_scale[1] end w.normal_scale={v,v,v} if type(w.focus_scale)=="table" then w.focus_scale={v*fr,v*fr,v*fr} end end w:SetScale(v,v,v) end) end if o then pcall(function() w:SetPosition(o.x,o.y) end) end return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end local cnt,t=0,"" if n.children then for c in pairs(n.children) do cnt=cnt+1 local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" and t=="" then t=tostring(b) end end end if cnt<=2 then return t end return "" end local PR={[s]=true} for _,k in ipairs({"root","screen_root","chat_queue_root","networkchatqueue","chat_edit"}) do if s[k] then PR[s[k]]=true end end local function place(label,w) if not PR[w] then try(label,w) end end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx:match("^Day%s*$") then place("Chat.Day",n) end if tx:lower():match("^close%s*$") then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then rawset(_G,"MW_BP_CHATHOOK",true) CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) s.inst:DoTaskInTime(.6,f) s.inst:DoTaskInTime(1.5,f) end end end end end) --M'
+local APPLY_SNIPPET = 'Lrawset(_G,"MW_BP_APPLY_V",7) TheSim:GetPersistentString("mw_bp_mult",function(o0,s0)local t0={}if o0 and s0 then for l in s0:gmatch("[^\\n]+") do local k,v=l:match("^([^=]+)=([%d%.]+)$") if k then t0[k]=tonumber(v) end end end rawset(_G,"MW_BP_SCALE",t0) end) TheSim:GetPersistentString("mw_bp_pos",function(ok,s)local t={}if ok and s then for line in s:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t[k]={x=tonumber(x),y=tonumber(y)} end end end rawset(_G,"MW_BP_POS",t) local function isW(v) return v and type(v.SetPosition)=="function" and type(v.GetPosition)=="function" and v.parent end local function try(label,w) local o=(rawget(_G,"MW_BP_POS") or t)[label] local sc=(rawget(_G,"MW_BP_SCALE") or {})[label] if (o or sc) and isW(w) then if sc then pcall(function() local b=w.MW_bs if not b then b=(type(w.normal_scale)=="table" and w.normal_scale[1]) or w:GetLooseScale() w.MW_bs=b end local v=b*sc if type(w.normal_scale)=="table" then local fr=1 if type(w.focus_scale)=="table" and w.normal_scale[1]~=0 then fr=w.focus_scale[1]/w.normal_scale[1] end w.normal_scale={v,v,v} if type(w.focus_scale)=="table" then w.focus_scale={v*fr,v*fr,v*fr} end end w:SetScale(v,v,v) end) end if o then pcall(function() w:SetPosition(o.x,o.y) end) end return true end end local function applyHUD() local P,n=ThePlayer,0 if not P then return 0 end for k,v in pairs(P) do if type(k)=="string" and k:sub(1,1)=="_" then if try(k,v) then n=n+1 end if type(v)=="table" and not isW(v) then for i,c in pairs(v) do if try(k.."["..tostring(i).."]",c) then n=n+1 end end end end end local C=P.HUD and P.HUD.controls if C then for _,k in ipairs{"MW_cb","hpb","ab","ab1","ab2","bl","bm","mm"} do if try("C."..k,C[k]) then n=n+1 end end if C.mm and try("C.mm",C.mm) then n=n+1 end local rr=C.right_root if rr and try("C.right_root.tt",rr.tt) then n=n+1 end end return n end applyHUD() local P=ThePlayer if P then P:DoTaskInTime(.4,applyHUD) P:DoTaskInTime(1.2,applyHUD) end local function applyChat(s) if not s then return end local function txt(n) local a if n.GetText then pcall(function() a=n:GetText() end) end if a and a~="" then return tostring(a) end local cnt,t=0,"" if n.children then for c in pairs(n.children) do cnt=cnt+1 local b if c.GetString then pcall(function() b=c:GetString() end) end if not b and c.GetText then pcall(function() b=c:GetText() end) end if b and b~="" and t=="" then t=tostring(b) end end end if cnt<=2 then return t end return "" end local PR={[s]=true} for _,k in ipairs({"root","screen_root","chat_queue_root","networkchatqueue","chat_edit"}) do if s[k] then PR[s[k]]=true end end local function place(label,w) if not PR[w] then try(label,w) end end if s.MW_bb then place("Chat.Fig",s.MW_bb) end for k,v in pairs(s) do if type(k)=="string" and k:sub(1,2)=="MW" and k~="MW_O" and k~="MW_BP_O" then place("Chat."..k,v) end end local function walk(n,d) if not n or d>14 then return end if isW(n) then local tx=txt(n) if tx:match("^Day%s*$") then place("Chat.Day",n) end if tx:lower():match("^close%s*$") then place("Chat.Close",n) end end if n.children then for c in pairs(n.children) do walk(c,d+1) end end end walk(s.root or s,0) end if not rawget(_G,"MW_BP_CHATHOOK") then local ok,CS=pcall(function() return require("screens/chatinputscreen") end) if ok and CS then rawset(_G,"MW_BP_CHATHOOK",true) CS.MW_BP_O=CS.MW_BP_O or CS._ctor CS._ctor=function(s,...) CS.MW_BP_O(s,...) local f=function() TheSim:GetPersistentString("mw_bp_pos",function(ok2,s2) if ok2 and s2 then local t2={} for line in s2:gmatch("[^\\n]+") do local k,x,y=line:match("^([^=]+)=([%-%d%.]+),([%-%d%.]+)$") if k then t2[k]={x=tonumber(x),y=tonumber(y)} end end rawset(_G,"MW_BP_POS",t2) end applyChat(s) end) end if s.inst then s.inst:DoTaskInTime(0,f) s.inst:DoTaskInTime(.2,f) s.inst:DoTaskInTime(.6,f) s.inst:DoTaskInTime(1.5,f) end end end end end) --M'
 
 
 -- Human labels (command-ish names) while still showing the real key.
@@ -67,6 +67,7 @@ local PRETTY = {
     ["_sc"] = "Star/Moon Caller Aim",
     ["_sh"] = "Soul Hop",
     ["_sd"] = "Soul Drop",
+    ["_sa"] = "Area Cast",
 }
 
 -- Keys that are intentionally near-invisible in normal play
@@ -79,7 +80,7 @@ local ORIG_TINT = {}
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true, _sc = true, _sh = true, _sd = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true, _sc = true, _sh = true, _sd = true, _sa = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,
@@ -170,8 +171,8 @@ local function loadScale(onDone)
 end
 
 local function scaleOf(w)
-    local sc = safe(function() return w:GetScale() end)
-    return sc and sc.x or nil
+    local sc = safe(function() return w:GetLooseScale() end)
+    return sc
 end
 
 -- The button's own size, recorded ONCE PER WIDGET (a rebuilt widget gets a fresh one). ImageButtons grow on
@@ -560,6 +561,9 @@ end
 local function screenOf(w)
     local p = localPos(w)
     if not p then return nil end
+    -- the widget's real screen position; parent:GetScale() is off under scaled HUD roots
+    local rw = safe(function() return w:GetWorldPosition() end)
+    if rw then return rw.x, rw.y, p.x, p.y end
     local parent = w.parent
     local wp = safe(function() return parent:GetWorldPosition() end)
     local sc = safe(function() return parent:GetScale() end)
@@ -1442,7 +1446,7 @@ function BP:Nudge(dx, dy)
     end
     local scale = 1
     safe(function()
-        local s = w.parent:GetScale()
+        local s = w.parent:GetWorldScale()
         if s and s.x and math.abs(s.x) > .0001 then scale = s.x end
     end)
     local step = STEPS[self.stepIndex]
