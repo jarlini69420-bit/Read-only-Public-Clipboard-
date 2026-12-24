@@ -430,11 +430,6 @@
     "ts": 1798015755042
   },
   {
-    "id": "mxzzepb6dxos",
-    "text": "Updated (33) Remove Telepoof action when staff is used for its passive speed boost",
-    "ts": 1798021215906
-  },
-  {
     "id": "my02gizx2f8f",
     "text": "Updated (0.1) Now has a more descriptive error message if it fails.",
     "ts": 1798026339885
@@ -446,12 +441,27 @@
   },
   {
     "id": "my0qt7fz1rj1",
-    "text": "Added (41) Wortox manual tp button. With optional removal of the vanilla tp button. Button small by default. Make it as big as you need and move wherever with placer. If you miss cause the btn is smol, not my fault lol.\nMinor issue or just intended? you need to let go of dpad so Wortox can tp",
+    "text": "Added (41) Wortox manual tp button. With optional removal of the vanilla tp button. Button small by default. Make it as big as you need and move wherever with placer. If you miss cause the btn is smol, not my fault lol",
     "ts": 1798067242224
   },
   {
     "id": "my0qvslbu55k",
-    "text": "Added (42) Wortox quick drop button. Tap for 1 soul, hold for dropping at a .4 per soul interval. Minor issue or just intended?, you need to let go of dpad so Wortox can drop",
+    "text": "Added (42) Wortox quick drop button. Tap for 1 soul, hold for dropping at a .4 per soul interval.",
     "ts": 1798067362943
+  },
+  {
+    "id": "my0xh9faa8q1",
+    "text": "Fix (42) Prioritizes dropping over walking",
+    "ts": 1798078442230
+  },
+  {
+    "id": "my10l1nowcsv",
+    "text": "Updated (41) smoothing and acceleration. Optional Hop logic to tp to a walkable land in range",
+    "ts": 1798083657636
+  },
+  {
+    "id": "my11evbht9o5",
+    "text": "Updated (33) Remove Telepoof action when staff is used for its passive speed boost. Smoothing and acceleration. Optional snap to walkable land in vanilla range",
+    "ts": 1798085049101
   }
 ]
