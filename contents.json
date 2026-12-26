@@ -112,7 +112,7 @@
         "id": "part-mx4p3n0y-bexn2",
         "label": "Peek in storage fix",
         "mode": "remote",
-        "text": "local S=ThePlayer.sg.sg.states.bundling S.onupdate=function(inst) local stop=not CanEntitySeeTarget(inst,inst) local p=inst.sg.statemem.peeksourceinst if not stop and p then if not p:IsValid() then stop=true else local c=p.components.inventoryitem and p.components.inventoryitem:GetContainer() local o=p.components.inventoryitem and p.components.inventoryitem:GetGrandOwner() local allowed=o==inst or c and c:IsOpenedBy(inst) if (o and o~=inst and not allowed) or p:HasAnyTag(\"smolder\",\"fire\") or not inst:IsNear(p,inst:GetPhysicsRadius(0)+1.5) then stop=true end end end if stop then inst.AnimState:PlayAnimation(\"wrap_pst\") inst.sg:GoToState(\"idle\",true) end end --M",
+        "text": "local S=ThePlayer.sg.sg.states.bundling S.onupdate=function(inst)local stop=not CanEntitySeeTarget(inst,inst)local p=inst.sg.statemem.peeksourceinst if not stop and p then if not p:IsValid()then stop=true else local c=p.components.inventoryitem and p.components.inventoryitem:GetContainer()local o=p.components.inventoryitem and p.components.inventoryitem:GetGrandOwner()local allowed=o==inst or c and c:IsOpenedBy(inst)if(o and o~=inst and not allowed)or p:HasAnyTag(\"smolder\",\"fire\")or(not c and o~=inst and not inst:IsNear(p,inst:GetPhysicsRadius(0)+1.5))then stop=true end end end if stop then inst.AnimState:PlayAnimation(\"wrap_pst\")inst.sg:GoToState(\"idle\",true)end end --M",
         "placer": false
       },
       {

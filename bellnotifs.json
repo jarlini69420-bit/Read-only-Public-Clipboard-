@@ -508,5 +508,10 @@
     "id": "my3s0657shlh",
     "text": "Updated built in (33) Wortox Soul hop a single tap in place tp for dodging. Also skills included, torch toss, dumbbell throw, wigfrid elding spear and shield, moose charge.",
     "ts": 1798250645275
+  },
+  {
+    "id": "my43o5k1x595",
+    "text": "Fixed (5) Peek bundles now working for shard wide storages (shadow storage and burrow)",
+    "ts": 1798270240033
   }
 ]
