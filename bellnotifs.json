@@ -493,5 +493,20 @@
     "id": "my2pyho8d5cb",
     "text": "Fixed (43) Chum, Bootleg. Update immediately if installed",
     "ts": 1798186741496
+  },
+  {
+    "id": "my3rv1uoafdi",
+    "text": "Merged (33) manual aim cmds into one. Why? To make them share one watcher. Telepoof and Soul hop still have their own btns. Bootleg cannot be aimed, it will always throw in the direction where the exit portal you picked! Aim bug is probably solved now. To update, delete 33, reinstall. Then delete ALL the misses that AREN'T the apply line in Advanced>Miss filter BEFORE running the macro.",
+    "ts": 1798250406432
+  },
+  {
+    "id": "my3rxxxk18p1",
+    "text": "Updated (7) Single tap to also ignore Wilson's beard",
+    "ts": 1798250541320
+  },
+  {
+    "id": "my3s0657shlh",
+    "text": "Updated built in (33) Wortox Soul hop a single tap in place tp for dodging. Also skills included, torch toss, dumbbell throw, wigfrid elding spear and shield, moose charge.",
+    "ts": 1798250645275
   }
 ]
