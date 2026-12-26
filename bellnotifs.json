@@ -513,5 +513,10 @@
     "id": "my43o5k1x595",
     "text": "Fixed (5) Peek bundles now working for shard wide storages (shadow storage and burrow)",
     "ts": 1798270240033
+  },
+  {
+    "id": "my4abnmf4gcr",
+    "text": "Fixed (33) Spellbox managed by (13) now ignored. Fishing rod now ignored",
+    "ts": 1798281414236
   }
 ]
