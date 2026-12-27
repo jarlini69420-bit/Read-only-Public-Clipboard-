@@ -523,5 +523,10 @@
     "id": "my596u4f2tyv",
     "text": "Added (42)  Row priority, boat deprio. Optional  Winona disassemble guard",
     "ts": 1798339975936
+  },
+  {
+    "id": "my5la84z95pu",
+    "text": "Fixed (17) Base causing shadow rift flashes somehow",
+    "ts": 1798360289459
   }
 ]
