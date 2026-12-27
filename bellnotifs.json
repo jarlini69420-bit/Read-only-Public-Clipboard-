@@ -541,7 +541,7 @@
   },
   {
     "id": "my5twe9cbp0q",
-    "text": "Updated (0) fixed visual missing bug for (17B) in Manager. Update btn, you won't have to delete lines in placer anymore. Update btn will cleanup and update for you. Caution for advanced players who installed their own cmds that isnt in contents.json, your own cmds will be deleted once you use update buttons. Everyone else, we're fine",
+    "text": "Updated (0) fixed visual missing bug for (17B) in Manager. Update btn, you won't have to delete lines in advanced mode anymore. Update btn will cleanup and update for you. Caution for advanced players who installed their own cmds that isnt in contents.json, your own cmds will be deleted once you use update buttons. Everyone else, we're fine",
     "ts": 1798374760753
   }
 ]
