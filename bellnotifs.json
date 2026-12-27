@@ -516,7 +516,12 @@
   },
   {
     "id": "my4abnmf4gcr",
-    "text": "Fixed (33) Spellbooks managed by (13) now ignored. Fishing rod now ignored. Fixed reticle crash",
+    "text": "Fixed (33) Spellbooks managed by (13) now ignored. Fishing rod now ignored. Fixed reticle crash. Fixed collision with hunger hide ui",
     "ts": 1798281414236
+  },
+  {
+    "id": "my596u4f2tyv",
+    "text": "Added (42)  Row priority, boat deprio. Optional  Winona disassemble guard",
+    "ts": 1798339975936
   }
 ]
