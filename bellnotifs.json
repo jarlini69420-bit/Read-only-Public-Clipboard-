@@ -561,7 +561,12 @@
   },
   {
     "id": "my77x7tytl7g",
-    "text": "Updated (12B) Planter live count + clamp based on amt of plant you have so prevent fake plant queue. Added Digging features, optional pickup after dig. Hold poop btn to toggle pickup",
+    "text": "Updated (12B) Planter live count + clamp based on amt of plant you have to prevent fake plant queue. Added Digging features, optional pickup after dig. Hold poop btn to toggle pickup",
     "ts": 1798458779885
+  },
+  {
+    "id": "my795zovg5gs",
+    "text": "Updated (0) Manager's Normal mode has a Del misses button that'll show up bottom right  IF you have misses present in your macro. Miss filter now has Keep buttons for whitelisting custom commands you saved in your macro, safe from getting deleted by Update and Del misses buttons",
+    "ts": 1798460868847
   }
 ]

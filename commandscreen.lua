@@ -355,6 +355,7 @@ local function ownerMap(lines)
         end
     end
     for _, u in ipairs(rest) do
+        if not (D.white and D.white[lines[u[1]]]) then
         local pi = D.fz[u[2]]
         if pi == nil or used[pi] then
             pi = fuzzy(u[2], used) or false
@@ -363,6 +364,7 @@ local function ownerMap(lines)
         if pi then
             res[u[1]] = { pi = pi, kind = "changed" }
             used[pi] = true
+        end
         end
     end
     return res
@@ -440,6 +442,9 @@ local function save()
     end
     TheSim:SetPersistentString("mw_macro", table.concat(D.macro, NL), false)
     TheSim:SetPersistentString("mw_macro_off", table.concat(D.off, NL), false)
+    local w = {}
+    for l in pairs(D.white or {}) do w[#w + 1] = l end
+    TheSim:SetPersistentString("mw_macro_white", table.concat(w, NL), false)
 end
 
 -- keeps clip order: goes after the last saved line that belongs to the same or an earlier clip
@@ -612,7 +617,7 @@ local function missSet()
     end
     local set, n = {}, 0
     for i, l in ipairs(D.macro) do
-        if not D.mo[i] and not isApplier(l) and not (moved and l:find("SetPosition", 1, true)) then
+        if not D.mo[i] and not isApplier(l) and not (D.white and D.white[l]) and not (moved and l:find("SetPosition", 1, true)) then
             set[i], n = true, n + 1
         end
     end
@@ -899,6 +904,8 @@ mkText(r, -400, 208, 14, JSON_URL, 380, true, UICOLOURS.GOLD_UNIMPORTANT, CHATFO
         self.localFirst = m ~= nil and m:sub(1, 1) == "1"
         self:ShowMode()
     end)
+    self.missBtn, self.missText = mkBtn(r, 553, -268, 110, 46, "Del miss", function() self:DelMisses() end, { .45, .22, .20, 1 })
+    pc(function() self.missBtn:Hide() end)
     self.pgt = mkText(r, 0, -268, 22, "", 300, nil, { .9, .92, .96, 1 })
     self.msg = mkText(r, 0, -318, 21, "Drag the list or scrollbar, use the wheel, or Up/Down.", 1180, nil, { 1, .88, .55, 1 })
 
@@ -1138,6 +1145,16 @@ function CS:Refresh()
         end
     end
 
+    local _, misses = missSet()
+    pc(function()
+        if not self.adv and misses > 0 then
+            self.missText:SetString(self.marmed and "Sure?" or ("Del miss " .. misses))
+            self.missBtn:Show()
+        else
+            self.missBtn:Hide()
+        end
+    end)
+
     local last = math.min(#L, self.top + PER - 1)
     self.pgt:SetString((#L == 0 and "0" or (self.top .. "-" .. last)) .. " of " .. #L)
     if self.filtBtns then
@@ -1268,7 +1285,7 @@ end
 
 local function cut(s, n) s = tostring(s) return #s > n and (s:sub(1, n - 1) .. "...") or s end
 
-local ADVCOL = { hit = COL.on, changed = COL.partial, miss = { 1, .5, .5, 1 }, idx = COL.tool }
+local ADVCOL = { hit = COL.on, changed = COL.partial, miss = { 1, .5, .5, 1 }, white = { .82, .66, 1, 1 }, idx = COL.tool }
 
 function CS:AdvList()
     local f = ADVF[self.fi]
@@ -1286,9 +1303,9 @@ function CS:AdvList()
     end
     for i, l in ipairs(D.macro) do
         local o = D.mo[i]
-        local st = o and o.kind or (isApplier(l) and "hit" or "miss")
+        local st = o and o.kind or (isApplier(l) and "hit" or (D.white[l] and "white" or "miss"))
         local dup = seen[norm(l, true)] > 1
-        if f == "all" or f == st or (f == "dup" and dup) then
+        if f == "all" or f == st or (f == "miss" and st == "white") or (f == "dup" and dup) then
             out[#out + 1] = { t = "m", i = i, l = l, o = o, st = st, dup = dup }
         end
     end
@@ -1296,21 +1313,21 @@ function CS:AdvList()
 end
 
 function CS:AdvSummary()
-    local h, c, m, d, seen = 0, 0, 0, 0, {}
+    local h, c, m, d, wn, seen = 0, 0, 0, 0, 0, {}
     for _, l in ipairs(D.macro) do
         local n = norm(l, true)
         seen[n] = (seen[n] or 0) + 1
     end
     for i, l in ipairs(D.macro) do
         local o = D.mo[i]
-        if not o and not isApplier(l) then m = m + 1 elseif not o then h = h + 1 elseif o.kind == "changed" then c = c + 1 else h = h + 1 end
+        if not o and D.white[l] then wn = wn + 1 elseif not o and not isApplier(l) then m = m + 1 elseif not o then h = h + 1 elseif o.kind == "changed" then c = c + 1 else h = h + 1 end
         if seen[norm(l, true)] > 1 then d = d + 1 end
     end
     local x = 0
     for pi in ipairs(D.P) do
         if not D.pm[pi] then x = x + 1 end
     end
-    return #D.macro .. " lines: hit " .. h .. ", changed " .. c .. ", miss " .. m .. ", dup " .. d .. ", only in index " .. x
+    return #D.macro .. " lines: hit " .. h .. ", changed " .. c .. ", miss " .. m .. ", W(" .. wn .. "), dup " .. d .. ", only in index " .. x
 end
 
 function CS:Snap()
@@ -1493,6 +1510,9 @@ function CS:AdvRow(i, e)
     rw[#rw + 1] = mkText(r, -212, y - 15, 15, info, 755, true, { .72, .75, .8, 1 }, CHATFONT)
 
     local can = ADVF[self.fi] == "all"
+    if st == "miss" or st == "white" then
+        rw[#rw + 1] = mkBtn(r, 215, y, 70, 48, st == "white" and "Unkeep" or "Keep", function() self:ToggleWhite(e.i) end, { .42, .30, .55, 1 })
+    end
     rw[#rw + 1] = mkBtn(r, 283, y, 52, 48, l:sub(1, 1) == "R" and "R" or "L", function() self:FlipMode(e.i) end, { .30, .30, .40, 1 })
     local bu = mkBtn(r, 346, y, 62, 48, "Up", function() self:MoveLine(e.i, e.i - 1) end)
     local bd = mkBtn(r, 410, y, 62, 48, "Dn", function() self:MoveLine(e.i, e.i + 1) end)
@@ -1567,6 +1587,52 @@ function CS:Update(c, t)
     self:Snap()
     local gone, added = updateClip(c)
     self:Msg("Updated " .. c.num .. ": removed/replaced " .. gone .. ", added " .. added .. ". Undo is in Advanced. Restart or Run to apply.")
+    self:Refresh()
+end
+
+local function whiteCount()
+    local n = 0
+    for _, l in ipairs(D.macro) do
+        if D.white[l] then n = n + 1 end
+    end
+    return n
+end
+
+function CS:ToggleWhite(i)
+    local l = D.macro[i]
+    if not l then return end
+    D.white[l] = not D.white[l] and true or nil
+    reindex()
+    save()
+    self:Msg((D.white[l] and "Kept: Del miss and Update will leave this line. " or "No longer kept. ") .. "W(" .. whiteCount() .. ")")
+    self:Refresh()
+end
+
+function CS:DelMisses()
+    local set, n = missSet()
+    if n == 0 then return end
+    if not self.marmed then
+        self.marmed = true
+        self:Msg("Delete " .. n .. " MISS line(s)? W(" .. whiteCount() .. ") kept. Check Advanced > Miss first, then tap again.")
+        self.inst:DoTaskInTime(3, function()
+            if self.marmed then
+                self.marmed = nil
+                self:Refresh()
+            end
+        end)
+        self:Refresh()
+        return
+    end
+    self.marmed = nil
+    self:Snap()
+    local out = {}
+    for i, l in ipairs(D.macro) do
+        if not set[i] then out[#out + 1] = l end
+    end
+    D.macro = out
+    reindex()
+    save()
+    self:Msg("Deleted " .. n .. " MISS line(s). Undo is in Advanced.")
     self:Refresh()
 end
 
@@ -1671,9 +1737,12 @@ local function open()
                     say("test commands json: " .. tostring(j))
                     return
                 end
+                TheSim:GetPersistentString("mw_macro_white", function(ok4, wl)
                 build(j)
                 D.orig = ok1 and m or ""
                 D.macro, D.off, D.bak = split(ok1 and m), split(ok2 and o), false
+                D.white = {}
+                for _, l in ipairs(split(ok4 and wl)) do D.white[l] = true end
                 reindex()
                 local ok3, e = pcall(function() TheFrontEnd:PushScreen(CS()) end)
                 if not ok3 then
@@ -1681,6 +1750,7 @@ local function open()
                     rawset(_G, "MW_CSS_INSTANCE", nil)
                     say("test commands screen: " .. tostring(e))
                 end
+                end)
             end)
         end)
     end)
