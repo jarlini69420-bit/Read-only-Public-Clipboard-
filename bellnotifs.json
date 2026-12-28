@@ -558,5 +558,10 @@
     "id": "my6rj2hfxl1f",
     "text": "Update (17)(17B) Optional Shorten HP bars, 17B only: Optional scale down number size",
     "ts": 1798431245907
+  },
+  {
+    "id": "my77x7tytl7g",
+    "text": "Updated (12B) Planter live count + clamp based on amt of plant you have so prevent fake plant queue. Added Digging features, optional pickup after dig. Hold poop btn to toggle pickup",
+    "ts": 1798458779885
   }
 ]
