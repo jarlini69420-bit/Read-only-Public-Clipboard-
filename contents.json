@@ -524,82 +524,82 @@
     ]
   },
   {
-    "id": "clip-my77iydl-vmgdd",
+    "id": "clip-my7sfy5u-xwlil",
     "number": "12B",
-    "label": "ACTIONQ2 PHASE 2 (NEEDS 8, 12)",
+    "label": "ACTIONQ2 PHASE 3 (NEEDS 8, 12)",
     "parts": [
       {
-        "id": "part-my77iydl-te6et",
+        "id": "part-my7sfy5u-jz9rb",
         "label": "Add the plant state and the placement-mode item check",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local pc=P.components.playercontroller if not(A and pc) then Networking_SystemMessage([[aq phase 4 needs clip 12]]) return end if A.pkill then pcall(A.pkill) end A.PM=rawget(_G,[[MW_AQM]]) or 400 A.PS=rawget(_G,[[MW_AQS]]) or 1 A.pl=nil A.pw={} function A.item() if not pc.deployplacer then return end local it=A.pitem if not(it and it:IsValid()) then it=nil pcall(function() it=pc.deployplacer.components.placer.invobject end) end if it and it.IsValid and it:IsValid() then return it end end function A.pit() local f=A.pf local it if f then pcall(function() it=P.replica.inventory:FindItem(function(x) return x.prefab==f end) end) end return it end function A.cur() return A.item() or ((A.pitem and A.pitem:IsValid()) and A.pitem) or A.pit() end function A.armed() return A.on and not A.th and A.item()~=nil end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-ihgcm",
+        "id": "part-my7sfy5u-jy1ae",
         "label": "Add the spot test and the grid step",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local pc=P.components.playercontroller function A.cd(it,x,z) local o,r=pcall(function() return it.replica.inventoryitem:CanDeploy(Vector3(x,0,z),nil,P,0) end) if not o then A.ce=true return true end return r and true or false end function A.sig() local pl=pc.deployplacer pl=pl and pl.components.placer local g=pl and pl:IsAxisAlignedPlacement() and pl.axisalignedhelpers return g and g.intervals or 0 end function A.lat(it) local pl=pc.deployplacer pl=pl and pl.components.placer local g=pl and pl:IsAxisAlignedPlacement() and pl.axisalignedhelpers local r=0 pcall(function() r=it.replica.inventoryitem:DeploySpacingRadius() or 0 end) if g and (g.intervals or 0)>0 then local L=1/g.intervals local o=g.worldoffsetx+.5*L return o,o,L,math.max(1,math.ceil(r/L-.001)),pl end local ax,ay,az=TheWorld.Map:GetTileCenterPoint(0,0,0) return ax,az,math.max(r,A.PS,.5),1,nil end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-h7oip",
+        "id": "part-my7sfy5u-f66wg",
         "label": "Add the spot finder for a dragged box",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ function A.grid(it,x1,y1,x2,y2,fast) local X,Z={},{} for _,c in ipairs({{x1,y1},{x2,y1},{x1,y2},{x2,y2}}) do local wx,wy,wz=TheSim:ProjectScreenPos(c[1],c[2]) if wx then X[#X+1]=wx Z[#Z+1]=wz end end if #X<4 then return {} end local px,py,pz=P.Transform:GetWorldPosition() local a0,a9=math.max(math.min(unpack(X)),px-A.R),math.min(math.max(unpack(X)),px+A.R) local b0,b9=math.max(math.min(unpack(Z)),pz-A.R),math.min(math.max(unpack(Z)),pz+A.R) local ox,oz,u,k,pl=A.lat(it) A.gs=u*k A.gl=pl and u or 0 local function rg(lo,hi,o) return math.ceil((lo-o)/u/k-1e-6)*k,math.floor((hi-o)/u/k+1e-6)*k end local i0,i9=rg(a0,a9,ox) local j0,j9=rg(b0,b9,oz) local out={} A.big=((i9-i0)/k+1)*((j9-j0)/k+1)>3000 if A.big then return out end local T=GetTimeReal() for j=j0,j9,k do local a,b,c=i0,i9,k if ((j-j0)/k)%2==1 then a,b,c=i9,i0,-k end for i=a,b,c do local x,z=ox+i*u,oz+j*u if pl then local qx,qy,qz=pl:GetAxisAlignedPlacementTransform(x,0,z) x,z=qx,qz end local sx,sy=TheSim:GetScreenPos(x,0,z) if sx>=x1 and sx<=x2 and sy>=y1 and sy<=y2 and A.cd(it,x,z) then out[#out+1]={x,z} if #out>=A.PM then return out end end if fast and GetTimeReal()-T>40 then return out end end end return out end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-hr4dx",
+        "id": "part-my7sfy5u-1qw33",
         "label": "Add the green spot markers and clear/kill",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local pc=P.components.playercontroller local T=P.HUD.controls.right_root function A.pshow() local w=T:GetWorldPosition() local k=T:GetWorldScale().x local pl=A.pl or {} for i,p in ipairs(pl) do local m=A.pw[i] if not m then m=T:AddChild(require([[widgets/image]])([[images/global.xml]],[[square.tex]])) m:SetClickable(false) m:SetTint(.25,1,.25,.85) A.pw[i]=m end local sx,sy=TheSim:GetScreenPos(p[1],0,p[2]) m:SetSize(14/k,14/k) m:SetPosition((sx-w.x)/k,(sy-w.y)/k) m:Show() end for i=#pl+1,#A.pw do A.pw[i]:Hide() end end function A.pin(on) local d=pc.deployplacer local q=d and d.components.placer if not q then return end if on then if not q._pin then q._pin=true q._pt=q.override_testfn q.override_testfn=function() return true,false end end elseif q._pin then q._pin=nil q.override_testfn=q._pt q._pt=nil end end function A.pclr() pcall(A.pin,false) A.pl=nil A.pr=nil A.pshow() end function A.pkill() pcall(A.pin,false) A.pl=nil A.pr=nil if A.pt then A.pt:Cancel() A.pt=nil end for _,m in ipairs(A.pw) do pcall(function() m:Kill() end) end A.pw={} end if A.pt then A.pt:Cancel() end A.pt=P:DoPeriodicTask(.15,function() if A.pl then if A.on then A.pshow() local o,s=pcall(A.sig) if o and A.pr and s~=A.pv then A.pplan(A.pr[1],A.pr[2],A.pr[3],A.pr[4],true) end else A.pclr() end end end) --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-g6hfm",
+        "id": "part-my7sfy5u-8ir3a",
         "label": "Add the plan builder (preview while dragging, ready on release)",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ function A.pplan(x1,y1,x2,y2,fin) local it=A.item() if not it then return end if x1>x2 then x1,x2=x2,x1 end if y1>y2 then y1,y2=y2,y1 end A.ce=false local pl=A.grid(it,x1,y1,x2,y2,not fin) A.pl=pl A.pshow() if not fin then return end A.pr={x1,y1,x2,y2} local o,sg=pcall(A.sig) A.pv=o and sg or 0 if A.big then A.say([[area too big, drag smaller]]) A.pclr() return end if #pl==0 then A.say([[no valid spots there]]) A.pclr() return end A.pf=it.prefab A.pitem=it pcall(A.pin,true) local px,py,pz=P.Transform:GetWorldPosition() local f,l=pl[1],pl[#pl] if (l[1]-px)^2+(l[2]-pz)^2<(f[1]-px)^2+(f[2]-pz)^2 then local r={} for i=#pl,1,-1 do r[#r+1]=pl[i] end A.pl=r end A.say(#pl..[[ spots, step ]]..string.format([[%.2f]],A.gs or 0)..([[ (grid ]]..(A.gl>0 and string.format([[%.2f]],A.gl) or [[off]])..[[). green plants all, red cancels]])..(A.ce and [[ (cannot test spots)]] or [[]])) end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-j2fe8",
+        "id": "part-my7sfy5u-tku5u",
         "label": "Add the planting command (sent to the server) and the plant loop",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local pc=P.components.playercontroller function A.fireD(pf,x,z) local it local inv=P.replica.inventory pcall(function() it=inv:FindItem(function(i) return i.prefab==pf end) end) if not it then pcall(function() local a=inv:GetActiveItem() if a and a.prefab==pf then it=a end end) end if not it then return false end local l,X,Z=pc:GetPlatformRelativePosition(x,z) return (pcall(SendRPCToServer,RPC.ControllerActionButtonDeploy,it,X,Z,nil,true,l,l~=nil)) end function A.pgo() local pl=A.pl if not(pl and #pl>0) or A.th or not A.on then return end local pf=A.pf pcall(function() pc:CancelDeployPlacement() end) A.pclr() A.th=StartThread(function() P:ClearBufferedAction() local n=0 for _,p in ipairs(pl) do if not A.on or not P:IsValid() then break end if A.st() then A.say([[cancelled]]) break end local it=A.cur() if not it then A.say([[out of items]]) break end if A.cd(it,p[1],p[2]) then local g={IsValid=function() return true end,Transform={GetWorldPosition=function() return p[1],0,p[2] end}} if not A.near(g) then break end A.fireD(pf,p[1],p[2]) n=n+1 A.wait() end end A.say(n..[[ planted]]) A.done() end,[[mwaq]]) end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-5dp3a",
+        "id": "part-my7sfy5u-231fr",
         "label": "Hook Spread seed, the green button, the red button and the drag box",
         "mode": "local",
         "text": "local P=ThePlayer local A=MW_AQ local pc=P.components.playercontroller pc._o4=pc._o4 or {st=pc.StartBuildDeployPlacementMode,ca=pc.CancelDeployPlacement,ab=pc.DoControllerActionButton} local o=pc._o4 function pc:StartBuildDeployPlacementMode(it,...) local a=rawget(_G,[[MW_AQ]]) if a then a.pitem=it a.pf=it and it.prefab a.pl=nil pcall(a.pshow) end return o.st(self,it,...) end function pc:CancelDeployPlacement(...) local a=rawget(_G,[[MW_AQ]]) if a then pcall(a.pclr) end return o.ca(self,...) end function pc:DoControllerActionButton(...) local a=rawget(_G,[[MW_AQ]]) if a and a.on and not a.th and a.pl and #a.pl>0 and self.deployplacer then a.pgo() return end return o.ab(self,...) end A._rect=A._rect or A.rect A._box=A._box or A.box A._kind=A._kind or A.kind A._say=A._say or A.say A._clr=A._clr or A.clear A._off=A._off or A.off function A.rect(x1,y1,x2,y2) A._rect(x1,y1,x2,y2) if A.armed() then local t=GetTime() if t-(A.pq or 0)>.25 then A.pq=t A.pplan(x1,y1,x2,y2,false) end end end function A.box(x1,y1,x2,y2) if A.armed() then A.pplan(x1,y1,x2,y2,true) return end return A._box(x1,y1,x2,y2) end function A.kind(e,it) if A.armed() then return end return A._kind(e,it) end function A.say(m) if m==[[nothing to queue]] and A.armed() then return end return A._say(m) end function A.clear() pcall(A.pclr) return A._clr() end function A.off() pcall(A.pkill) return A._off() end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-bj3l4",
-        "label": "Add the shovel dig rules (stumps, grass, saplings, bushes)",
+        "id": "part-my7sfy5u-y1a6b",
+        "label": "Add shovel, axe and pickaxe queue rules",
         "mode": "local",
-        "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not A then return end local F={grass=[[grass]],sapling=[[sapling]],sapling_moon=[[sapling]],berrybush=[[berry]],berrybush2=[[berry]],berrybush_juicy=[[berry]],marsh_bush=[[marsh]],rock_avocado_bush=[[avocado]],bananabush=[[banana]],monkeytail=[[monkeytail]]} function A.fam(e) return e:HasTag([[stump]]) and [[stump]] or F[e.prefab] end function A.hand() local I=P.replica.inventory return I and I:GetEquippedItem(EQUIPSLOTS.HANDS) end function A.shovel() local h=A.hand() return h and h:HasTag([[DIG_tool]]) and h or nil end function A.dg(e) return e~=nil and e:IsValid() and not e:HasTag([[INLIMBO]]) and e:HasTag([[DIG_workable]]) and A.fam(e)~=nil end A._dok=A._dok or A.ok A._dva=A._dva or A.valid A._dki=A._dki or A.kind A._dst=A._dst or A.start A._dbx=A._dbx or A.box function A.ok(e,k) if k==[[dig]] then return A.dg(e) end return A._dok(e,k) end function A.valid(e) if A.mode==[[dig]] then return A.dg(e) end return A._dva(e) end function A.kind(e,it) if A.shovel() and not (A.armed and A.armed()) and A.dg(e) and not A.pk(e) then return [[dig]] end return A._dki(e,it) end function A.digrun(c) local sh=A.shovel() A.run(c,[[dig]]) A.sh=sh end function A.start(t,k) if k~=[[dig]] then return A._dst(t,k) end local x,y,z=t.Transform:GetWorldPosition() local f=A.fam(t) local c={t} for _,e in ipairs(TheSim:FindEntities(x,0,z,A.R,nil,{[[INLIMBO]],[[FX]]})) do if e~=t and A.dg(e) and A.fam(e)==f then c[#c+1]=e end end A.digrun(c) end function A.box(x1,y1,x2,y2) if A.shovel() and not (A.armed and A.armed()) then local a,b,c2,d=math.min(x1,x2),math.min(y1,y2),math.max(x1,x2),math.max(y1,y2) local px,py,pz=P.Transform:GetWorldPosition() local c={} for _,e in ipairs(TheSim:FindEntities(px,0,pz,A.R,nil,{[[INLIMBO]],[[FX]]})) do if A.dg(e) then local ex,ey,ez=e.Transform:GetWorldPosition() local sx,sy=TheSim:GetScreenPos(ex,ey,ez) if sx>=a and sx<=c2 and sy>=b and sy<=d then c[#c+1]=e end end end if #c>0 then A.digrun(c) return end end return A._dbx(x1,y1,x2,y2) end --M",
+        "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not A then return end local F={grass=[[grass]],sapling=[[sapling]],sapling_moon=[[sapling]],berrybush=[[berry]],berrybush2=[[berry]],berrybush_juicy=[[berry]],marsh_bush=[[marsh]],rock_avocado_bush=[[avocado]],bananabush=[[banana]],monkeytail=[[monkeytail]]} function A.hand() local I=P.replica.inventory return I and I:GetEquippedItem(EQUIPSLOTS.HANDS) end function A.shovel() local h=A.hand() return h and (h:HasTag([[DIG_tool]]) or h:HasTag([[CHOP_tool]]) or h:HasTag([[MINE_tool]])) and h or nil end function A.job(e,h) local p=e.prefab if h:HasTag([[DIG_tool]]) and e:HasTag([[DIG_workable]]) then local f=e:HasTag([[stump]]) and [[stump]] or F[p] if f then return ACTIONS.DIG,f end end if h:HasTag([[CHOP_tool]]) and e:HasTag([[CHOP_workable]]) and not e:HasTag([[monster]]) and (e:HasTag([[tree]]) or p:find([[tree]]) or p:find([[driftwood]])) then return ACTIONS.CHOP,(p==[[livingtree]] and p or [[tree]]) end if h:HasTag([[MINE_tool]]) and e:HasTag([[MINE_workable]]) then local f=(p:find([[^rock]]) and [[rock]]) or (p:find([[^stalagmite]]) and [[stalagmite]]) or (p:find([[^marbletree]]) or p:find([[^marbleshrub]])) and [[marble]] or (p==[[saltstack]] or p==[[moonglass_rock]]) and p if f then return ACTIONS.MINE,f end end end function A.dg(e) local h=A.sh and A.sh:IsValid() and A.sh or A.shovel() return h~=nil and e~=nil and e:IsValid() and not e:HasTag([[INLIMBO]]) and A.job(e,h)~=nil end A._dok=A._dok or A.ok A._dva=A._dva or A.valid A._dki=A._dki or A.kind A._dst=A._dst or A.start A._dbx=A._dbx or A.box function A.ok(e,k) if k==[[dig]] then return A.dg(e) end return A._dok(e,k) end function A.valid(e) if A.mode==[[dig]] then return A.dg(e) end return A._dva(e) end function A.kind(e,it) if A.shovel() and not (A.armed and A.armed()) and A.dg(e) and not A.pk(e) then return [[dig]] end return A._dki(e,it) end function A.digrun(c) local sh=A.shovel() A.run(c,[[dig]]) A.sh=sh end function A.start(t,k) if k~=[[dig]] then return A._dst(t,k) end if not A.dg(t) then return end local h=A.sh and A.sh:IsValid() and A.sh or A.shovel() local x,y,z=t.Transform:GetWorldPosition() local _,f=A.job(t,h) local c={t} for _,e in ipairs(TheSim:FindEntities(x,0,z,A.R,nil,{[[INLIMBO]],[[FX]]})) do if e~=t and A.dg(e) and select(2,A.job(e,h))==f then c[#c+1]=e end end A.digrun(c) end function A.box(x1,y1,x2,y2) if A.shovel() and not (A.armed and A.armed()) then local a,b,c2,d=math.min(x1,x2),math.min(y1,y2),math.max(x1,x2),math.max(y1,y2) local px,py,pz=P.Transform:GetWorldPosition() local c={} for _,e in ipairs(TheSim:FindEntities(px,0,pz,A.R,nil,{[[INLIMBO]],[[FX]]})) do if A.dg(e) then local ex,ey,ez=e.Transform:GetWorldPosition() local sx,sy=TheSim:GetScreenPos(ex,ey,ez) if sx>=a and sx<=c2 and sy>=b and sy<=d then c[#c+1]=e end end end if #c>0 then A.digrun(c) return end end return A._dbx(x1,y1,x2,y2) end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-z96tn",
-        "label": "Add digging with cane or Lazy Explorer swap while walking",
+        "id": "part-my7sfy5u-aph8p",
+        "label": "Add digging, chopping and mining with speed swap while walking",
         "mode": "local",
-        "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not A then return end A.SW=rawget(_G,[[MW_AQSW]]) or 5 function A.fast() local I=P.replica.inventory local o=I:GetOverflowContainer() for _,n in ipairs({[[cane]],[[orangestaff]]}) do local h=A.hand() if h and h.prefab==n then return h end for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==n then return v end end end end end function A.busy() return P:HasTag([[busy]]) or (P.sg~=nil and P.sg:HasStateTag([[busy]])) end function A.equip(it) local T,sent=GetTime(),nil while A.hand()~=it and GetTime()-T<2.5 do if not A.busy() and (not sent or GetTime()-sent>.4) then sent=GetTime() P.replica.inventory:UseItemFromInvTile(it) end Sleep(.05) end return A.hand()==it end function A.dig(t) local sh=A.sh if not (sh and sh:IsValid()) then A.say([[shovel is gone]]) return true end local h=A.hand() if h~=sh and h~=A.sw then A.sh=nil A.say([[tool changed, queue stopped]]) return true end local x,y,z=t.Transform:GetWorldPosition() local px,py,pz=P.Transform:GetWorldPosition() if (x-px)^2+(z-pz)^2>A.SW*A.SW and not A.rd() then local f=A.fast() if f and A.equip(f) then A.sw=f end end if not A.near(t) then return end if not A.equip(sh) then A.say([[could not equip shovel]]) return true end local old={} if A.loot then for _,e in ipairs(TheSim:FindEntities(x,0,z,4)) do old[e]=true end end local n=0 while A.on and n<6 and A.dg(t) and not A.st() do n=n+1 local c=P.components.playercontroller pcall(function() c:DoTouchAction(BufferedAction(P,t,ACTIONS.DIG,sh),CONTROL_CONTROLLER_ACTION) end) A.digwait(t) end A.sel[t]=nil A.tint(t,false) if A.loot and n>0 and A.on and not A.dg(t) then local T,got=GetTime(),false repeat Sleep(.1) for _,e in ipairs(TheSim:FindEntities(x,0,z,4)) do if not old[e] and A.pk(e) then A.sel[e]=true A.tint(e,true) got=true end end until got or GetTime()-T>.6 or A.st() end end function A.digwait(t) local c=P.components.playercontroller local T,calm=GetTime(),0 repeat Sleep(.1) if not A.dg(t) then return end local busy=A.mv() or not P:HasTag([[idle]]) or c:IsDoingOrWorking() calm=busy and 0 or calm+1 until (calm>=2 and GetTime()-T>.3) or A.st() or GetTime()-T>4 end A._dwk=A._dwk or A.work A._dcl=A._dcl or A.clear function A.work(t) if A.mode~=[[dig]] then return A._dwk(t) end if not A.dg(t) and A.pk(t) then A.mode=[[pick]] local r=A._dwk(t) A.mode=[[dig]] return r end return A.dig(t) end function A.back(sh,sw) if P._aqback then P._aqback:Cancel() end local n=0 P._aqback=P:DoPeriodicTask(.1,function() n=n+1 if n>30 or not sh:IsValid() or A.hand()~=sw then P._aqback:Cancel() P._aqback=nil elseif not A.busy() and n%4==1 then P.replica.inventory:UseItemFromInvTile(sh) end end) end function A.clear() local sh,sw=A.sh,A.sw A.sh,A.sw=nil,nil if sh and sh:IsValid() and sw and A.hand()==sw then A.back(sh,sw) end return A._dcl() end --M",
+        "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not A then return end A.SW=rawget(_G,[[MW_AQSW]]) or 5 function A.fast() local I=P.replica.inventory local o=I:GetOverflowContainer() for _,n in ipairs({[[cane]],[[orangestaff]]}) do local h=A.hand() if h and h.prefab==n then return h end for _,s in ipairs({I:GetItems(),o and o:GetItems() or {}}) do for _,v in pairs(s) do if v.prefab==n then return v end end end end end function A.busy() return P:HasTag([[busy]]) or (P.sg~=nil and P.sg:HasStateTag([[busy]])) end function A.equip(it) local T,sent=GetTime(),nil while A.hand()~=it and GetTime()-T<2.5 do if not A.busy() and (not sent or GetTime()-sent>.4) then sent=GetTime() P.replica.inventory:UseItemFromInvTile(it) end Sleep(.05) end return A.hand()==it end function A.dig(t) local sh=A.sh if not (sh and sh:IsValid()) then A.say([[tool is gone]]) return true end local h=A.hand() if h~=sh and h~=A.sw then A.sh=nil A.say([[tool changed, queue stopped]]) return true end local x,y,z=t.Transform:GetWorldPosition() local px,py,pz=P.Transform:GetWorldPosition() if (x-px)^2+(z-pz)^2>A.SW*A.SW and not A.rd() then local f=A.fast() if f and A.equip(f) then A.sw=f end end if not A.near(t) then return end if not A.equip(sh) then A.say([[could not equip the tool]]) return true end local act=A.job(t,sh) if not act then A.sel[t]=nil A.tint(t,false) return end local far,wait=act==ACTIONS.DIG and 4 or 6,act==ACTIONS.DIG and .6 or 1.5 local old={} if A.loot then for _,e in ipairs(TheSim:FindEntities(x,0,z,far)) do old[e]=true end end local swung=A.swing(t,sh,act) A.sel[t]=nil A.tint(t,false) if A.loot and swung and A.on and not A.dg(t) then local T,got=GetTime(),nil repeat Sleep(.1) for _,e in ipairs(TheSim:FindEntities(x,0,z,far)) do if not old[e] and not A.sel[e] and A.pk(e) then A.sel[e]=true A.tint(e,true) got=got or GetTime() end end until (got and GetTime()-got>.3) or (not got and GetTime()-T>wait) or A.st() end end function A.early() local sg=P.sg for _,n in ipairs({[[prechop]],[[premine]],[[predig]]}) do if P:HasTag(n) or (sg and sg:HasStateTag(n)) then return true end end return false end function A.swing(t,sh,act) local c=P.components.playercontroller local start=GetTime() local last,sent,swung=start,0,false while A.on and A.dg(t) and A.hand()==sh and not A.st() and GetTime()-start<60 do local now=GetTime() if A.mv() or c:IsDoingOrWorking() then last=now end if not A.mv() and not A.early() and now-sent>=.3 then sent=now swung=true pcall(function() c:DoTouchAction(BufferedAction(P,t,act,sh),CONTROL_CONTROLLER_ACTION) end) end if now-last>4 then break end Sleep(.1) end return swung end A._dwk=A._dwk or A.work A._dcl=A._dcl or A.clear function A.work(t) if A.mode~=[[dig]] then return A._dwk(t) end if not A.dg(t) and A.pk(t) then A.mode=[[pick]] local r=A._dwk(t) A.mode=[[dig]] return r end return A.dig(t) end function A.back(sh,sw) if P._aqback then P._aqback:Cancel() end local n=0 P._aqback=P:DoPeriodicTask(.1,function() n=n+1 if n>30 or not sh:IsValid() or A.hand()~=sw then P._aqback:Cancel() P._aqback=nil elseif not A.busy() and n%4==1 then P.replica.inventory:UseItemFromInvTile(sh) end end) end function A.clear() local sh,sw=A.sh,A.sw A.sh,A.sw=nil,nil if sh and sh:IsValid() and sw and A.hand()==sw then A.back(sh,sw) end return A._dcl() end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-s8474",
-        "label": "Optional Pick up what gets dug up (hold the queue button to turn it on or off)",
+        "id": "part-my7sfy5u-vcf66",
+        "label": "Optional Pick up what gets dug up, chopped or mined (hold the queue button to turn it on or off)",
         "mode": "local",
         "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not A then return end local b=P._aq if not b then return end if P._aqloot then pcall(function() P._aqloot:Kill() end) P._aqloot=nil end for _,v in ipairs(P._aqframe or {}) do pcall(function() v:Kill() end) end for _,h in ipairs(P._aqhold or {}) do h:Remove() end local W,H=TheSim:GetScreenSize() local k=P.HUD.controls.right_root:GetWorldScale().x local s,th=78/k,4/k local F={} P._aqframe=F local function mk(x,y,w,h) local m=b:AddChild(require([[widgets/image]])([[images/global.xml]],[[square.tex]])) m:SetClickable(false) m:SetSize(w,h) m:SetPosition(x,y) F[#F+1]=m end mk(0,(s-th)/2,s,th) mk(0,-(s-th)/2,s,th) mk(-(s-th)/2,0,th,s) mk((s-th)/2,0,th,s) local function show() for _,m in ipairs(F) do if A.loot then m:SetTint(1,.55,0,1) else m:SetTint(.9,.12,.1,1) end end end A.loot=true show() local held,finger,swallow local click=b.onclick b:SetOnClick(function() if swallow then swallow=false return end return click() end) local function stop() if held then held:Cancel() held=nil end finger=nil end P._aqhold={TheInput:AddTouchStartHandler(function(i,x,y) swallow=false local q=b:GetWorldPosition() if (q.x-x)^2+(q.y-y)^2>45*45 then return end stop() finger=i held=P:DoTaskInTime(.5,function() held=nil swallow=true A.loot=not A.loot show() A.say(A.loot and [[pick up after digging: on]] or [[pick up after digging: off]]) end) end), TheInput:AddTouchEndHandler(function(i) if i==finger then stop() end end),TheInput:AddTouchCancelHandler(function(i) if i==finger then stop() end end)} A._lof=A._lof or A.off function A.off() for _,h in ipairs(P._aqhold or {}) do h:Remove() end P._aqhold=nil P._aqframe=nil return A._lof() end --M",
         "placer": false
       },
       {
-        "id": "part-my77iydl-2h7cg",
+        "id": "part-my7sfy5u-umsef",
         "label": "Limit the planting rectangle to what you carry, with a live count",
         "mode": "local",
         "text": "local P=ThePlayer local A=rawget(_G,[[MW_AQ]]) if not(A and A.grid) then return end function A.have(it) local I=P.replica.inventory local n=0 local function add(v) if v and v.prefab==it.prefab then local s=v.replica.stackable n=n+(s and s:StackSize() or 1) end end local o=I:GetOverflowContainer() for _,v in pairs(I:GetItems()) do add(v) end for _,v in pairs(o and o:GetItems() or {}) do add(v) end add(I:GetActiveItem()) return n end local function count(it,x1,y1,x2,y2,most) local keep=A.PM A.PM=most+1 local ok,out=pcall(A.grid,it,math.min(x1,x2),math.min(y1,y2),math.max(x1,x2),math.max(y1,y2),false) A.PM=keep if not ok or A.big then return math.huge end return #out end function A.fit(x1,y1,x2,y2) local it=A.item() local most=math.min(A.have(it),A.PM) local n=count(it,x1,y1,x2,y2,most) if n<=most then return x2,y2,n,most end local lo,hi,got=0,1,0 for _=1,7 do local m=(lo+hi)/2 local c=count(it,x1,y1,x1+(x2-x1)*m,y1+(y2-y1)*m,most) if c<=most then lo,got=m,c else hi=m end end return x1+(x2-x1)*lo,y1+(y2-y1)*lo,got,most end function A.tag(n,most,w,h) local r=A.r if not r then return end local k=P.HUD.controls.right_root:GetWorldScale().x if A.lbl_on~=r then A.lbl=r:AddChild(require([[widgets/text]])(NEWFONT_OUTLINE,34/k,[[]])) A.lbl:SetClickable(false) A.lbl_on=r end A.lbl:SetString(n..[[/]]..most) A.lbl:SetPosition(0,(h/2+30)/k) if n>=most then A.lbl:SetColour(1,.55,0,1) else A.lbl:SetColour(1,1,1,1) end A.lbl:Show() end A._lr=A._lr or A.rect A._lb=A._lb or A.box A._lp=A._lp or A.pplan function A.rect(x1,y1,x2,y2) if not A.armed() then if A.lbl then A.lbl:Hide() end return A._lr(x1,y1,x2,y2) end if GetTime()-(A.lq or 0)<.1 then return end A.lq=GetTime() local cx,cy,n,most=A.fit(x1,y1,x2,y2) A._lr(x1,y1,cx,cy) A.tag(n,most,math.abs(cx-x1),math.abs(cy-y1)) end function A.box(x1,y1,x2,y2) if A.armed() then x2,y2=A.fit(x1,y1,x2,y2) end return A._lb(x1,y1,x2,y2) end function A.pplan(x1,y1,x2,y2,fin) local it=A.item() if not it then return end local keep=A.PM A.PM=math.min(keep,math.max(A.have(it),1)) local ok,e=pcall(A._lp,x1,y1,x2,y2,fin) A.PM=keep if not ok then A.say(tostring(e)) end end --M",
@@ -1346,57 +1346,64 @@
     ]
   },
   {
-    "id": "clip-mxzw3e2c-q7awd",
+    "id": "clip-my7w6q38-xql8o",
     "number": "39",
     "label": "TRULY NEAREST TARGETING - BEYOND",
     "parts": [
       {
-        "id": "part-mxzw3e2c-kqrem",
+        "id": "part-my7w6q38-vi6sd",
         "label": "Finder",
         "mode": "local",
         "text": "ThePlayer._fd=function()local P,T=ThePlayer,ThePlayer._tn local x,_,z=P.Transform:GetWorldPosition()local C=P.replica.combat local n,nd for _,e in ipairs(TheSim:FindEntities(x,0,z,T.r,{\"_combat\"},{\"INLIMBO\",\"player\",\"notarget\",\"wall\",\"fence\"}))do if C:CanTarget(e)and not C:IsAlly(e)then local a,_,c=e.Transform:GetWorldPosition()local d=(a-x)^2+(c-z)^2 if not nd or d<nd then n,nd=e,d end end end return n end --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-6xqjf",
+        "id": "part-my7w6q38-aou64",
         "label": "Picker",
         "mode": "local",
         "text": "ThePlayer._pk=function(s)local P,T=ThePlayer,ThePlayer._tn local W=P._tw if W then if W.e:IsValid()and GetTime()-W.t<T.wt then s.controller_attack_target=W.e return end P._tw=nil end if s.controller_targeting_lock_target then return end local n=P._fd()local g=s.controller_attack_target if g and(not g:IsValid()or g:HasTag(\"wall\")or g:HasTag(\"fence\"))then g=nil end s.controller_attack_target=n or g end --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-uh6gu",
+        "id": "part-my7w6q38-vb3ha",
         "label": "Settings and aim hook",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.components.playercontroller P._tn={r=8,wt=5}C._ou=C._ou or C.UpdateControllerTargets C.UpdateControllerTargets=function(s,...)C._ou(s,...)pcall(P._pk,s)end --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-qljcd",
+        "id": "part-my7w6q38-ja9eu",
         "label": "Optional Tap finder (skip tap optionals with 19)",
         "mode": "local",
         "text": "ThePlayer._tf=function(wx,wz)local P=ThePlayer local b,r for _,e in ipairs(TheSim:FindEntities(wx,0,wz,3,{\"_combat\"},{\"INLIMBO\"}))do if e~=P and P.replica.combat:CanTarget(e)then local a,_,c=e.Transform:GetWorldPosition()local q=(a-wx)^2+(c-wz)^2 if not r or q<r then b,r=e,q end end end return b end --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-ywqnf",
+        "id": "part-my7w6q38-s0ocu",
         "label": "Optional Tap handler",
         "mode": "local",
         "text": "ThePlayer._te=function(d,x,y)local P=ThePlayer local pc=P.components.playercontroller if not(d and d[4]and pc.controller_targeting_lock_target and GetTime()-d[3]<.4 and(x-d[1])^2+(y-d[2])^2<900)then return end local wx,_,wz=TheSim:ProjectScreenPos(x,y)if not wx then return end P._tw=nil local b=P._tf(wx,wz)if b then pc.controller_attack_target=b if b:HasTag(\"wall\")then P._tw={e=b,t=GetTime()}end end end --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-kqssp",
+        "id": "part-my7w6q38-nhqsf",
         "label": "Optional Tap register",
         "mode": "local",
         "text": "local P=ThePlayer local A=P.HUD.controls.actioncontrols A.cycleButton.Show=function()end A.cycleButton:Hide()if P._th then for _,h in ipairs(P._th)do h:Remove()end end local s={}P._th={TheInput:AddTouchStartHandler(function(i,x,y)s[i]={x,y,GetTime(),TheInput:GetHUDEntityAtPoint(x,y)==nil}end),TheInput:AddTouchEndHandler(function(i,x,y)local d=s[i]s[i]=nil P._te(d,x,y)end)} --M",
         "placer": false
       },
       {
-        "id": "part-mxzw3e2c-sjz7e",
+        "id": "part-my7w6q38-gxc3s",
         "label": "Optional Never target my followers",
         "mode": "local",
         "text": "local P=ThePlayer local C=P.components.playercontroller local function mine(e) local f=e and e.replica and e.replica.follower return f~=nil and f:GetLeader()==P end local function guard(fn,s,...) if s.controller_targeting_lock_target then return fn(s,...) end local R=P.replica.combat local old,can=rawget(R,\"CanTarget\"),R.CanTarget R.CanTarget=function(c,e,...) if mine(e) then return false end return can(c,e,...) end local ok,res=pcall(fn,s,...) rawset(R,\"CanTarget\",old) if not ok then error(res,0) end return res end if C.UpdateControllerTargets~=C._nfw then local base=C.UpdateControllerTargets C._nfw=function(s,...) guard(base,s,...) if not s.controller_targeting_lock_target and mine(s.controller_attack_target) then s.controller_attack_target=nil end end C.UpdateControllerTargets=C._nfw end if not C._nfgb then C._nfgb=C.GetAttackTarget C.GetAttackTarget=function(s,...) local t=guard(C._nfgb,s,...) if not s.controller_targeting_lock_target and mine(t) then return nil end return t end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-my7w6q38-zc6bn",
+        "label": "WX-78 only: stop Spin Circuits getting stuck",
+        "mode": "local",
+        "text": "local P=ThePlayer if P.prefab~=[[wx78]] then return end local C=P.components.playercontroller local function spinning() return P:HasTag([[prespin]]) or (P.sg~=nil and (P.sg:HasStateTag([[spinning]]) or P.sg:HasStateTag([[prespin]]))) end if P._pk then P._wxpk=P._wxpk or P._pk P._pk=function(s) if spinning() then return end return P._wxpk(s) end end for _,h in ipairs(P._wxh or {}) do h:Remove() end local fingers,free={},0 local function down(i,x,y) local v=P.HUD.controls.virtualstick if v and v.IsTouchPositionOnStick and v:IsTouchPositionOnStick(x,y) then return end fingers[i]=true end local function up(i) fingers[i]=nil end P._wxh={TheInput:AddTouchStartHandler(down),TheInput:AddTouchEndHandler(up),TheInput:AddTouchCancelHandler(up)} if P._wxt then P._wxt:Cancel() end P._wxt=P:DoPeriodicTask(.1,function() if next(fingers) or not spinning() then free=GetTime() return end if GetTime()-free<.2 then return end C.touch_attack_queued=nil for _,k in ipairs({CONTROL_CONTROLLER_ATTACK,CONTROL_CONTROLLER_ACTION,CONTROL_CONTROLLER_ALTACTION,CONTROL_ATTACK,CONTROL_ACTION}) do C.remote_controls[k]=nil SendRPCToServer(RPC.StopControl,k) end end) --M:wx78",
         "placer": false
       }
     ]

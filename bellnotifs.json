@@ -568,5 +568,15 @@
     "id": "my795zovg5gs",
     "text": "Updated (0) Manager's Normal mode has a Del misses button that'll show up bottom right  IF you have misses present in your macro. Miss filter now has Keep buttons for whitelisting custom commands you saved in your macro, safe from getting deleted by Update and Del misses buttons",
     "ts": 1798460868847
+  },
+  {
+    "id": "my7si29sxi4b",
+    "text": "Updated (12B) Mining and Chopping added. Spin cycle not compatible as of now.",
+    "ts": 1798493344768
+  },
+  {
+    "id": "my7w89yi940a",
+    "text": "Fixed (39) Truly Nearest Targeting from Spinning Wx without input",
+    "ts": 1798499606634
   }
 ]
