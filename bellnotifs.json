@@ -608,5 +608,10 @@
     "id": "myb2gjikbs5o",
     "text": "Fixed (M11) Aim dragging bug",
     "ts": 1798691468492
+  },
+  {
+    "id": "myb3wvx0w8cv",
+    "text": "Updated and fixed (41) Both clocks now movevable, badges somewhat movevable as one group, not a good idea moving them individually. Season wedges color update. Compass is now an optional. Existing and future badges will now be safe from 41s badge manipulation",
+    "ts": 1798693910676
   }
 ]
