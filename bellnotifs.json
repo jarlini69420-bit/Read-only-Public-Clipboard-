@@ -598,5 +598,10 @@
     "id": "my9szomgy7sf",
     "text": "Added (M11) Winona Catapult And G.E.M.erator Queue Place (needs 13)",
     "ts": 1798615099240
+  },
+  {
+    "id": "myategpz8isc",
+    "text": "Fixed (43) feeding beefalo when riding",
+    "ts": 1798676255015
   }
 ]
