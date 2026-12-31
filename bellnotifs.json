@@ -596,12 +596,17 @@
   },
   {
     "id": "my9szomgy7sf",
-    "text": "Added (M11) Winona Catapult And G.E.M.erator Queue Place (needs 13)",
+    "text": "Added (M11) Winona Catapult And G.E.M.erator Queue Place (needs 13) complete with toggles. Off,Def(2 cats), full (6 cats) def and full can be cancelled early by moving dpad so you can control how many catapults you deploy",
     "ts": 1798615099240
   },
   {
     "id": "myategpz8isc",
     "text": "Fixed (43) feeding beefalo when riding",
     "ts": 1798676255015
+  },
+  {
+    "id": "myb2gjikbs5o",
+    "text": "Fixed (M11) Aim dragging bug",
+    "ts": 1798691468492
   }
 ]
