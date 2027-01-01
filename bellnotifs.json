@@ -556,12 +556,12 @@
   },
   {
     "id": "mycnringtiwy",
-    "text": "Added (M12) Pearl Report. Best use to track Pearl info Post Scion. Go to Pearl, tap the Pearl button in the Chat Screen!",
+    "text": "Added (M12) Pearl Report. Best use to track Pearl info Post Scion. Go to Pearl, tap the Pearl button in the Chat Screen! Moved happiness and friendship to the header, removed legend text.",
     "ts": 1798787718701
   },
   {
     "id": "mycy3nos1ybk",
-    "text": "Beta (44) Buff timers, not tested properly yet",
+    "text": "Beta (44) Buff timers, polling fix",
     "ts": 1798805081260
   }
 ]
