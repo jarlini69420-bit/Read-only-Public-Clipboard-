@@ -74,6 +74,8 @@ local PRETTY = {
     ["_dclock"] = "Day Clock",
     ["_lsk"] = "Season Clock",
     ["_vbadges"] = "Vanilla Badge Group",
+    ["_pearl"] = "Pearl Report",
+    ["_chatclose"] = "Chat Close X",
 }
 
 -- Keys that are intentionally near-invisible in normal play
@@ -86,7 +88,7 @@ local ORIG_TINT = {}
 
 -- Only these roots are considered "HUD buttons worth moving"
 local ALLOW_PREFIX = {
-    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true, _sc = true, _sh = true, _sd = true, _sa = true, _lcp = true, _bearbin = true, _wq = true, _dclock = true, _lsk = true, _vbadges = true,
+    _qb = true, _ar = true, _rot = true, _mw = true, _mb = true, _aq = true, _tbm = true, _al = true, _md = true, _mk = true, _qb2 = true, _qb3 = true, _sc = true, _sh = true, _sd = true, _sa = true, _lcp = true, _bearbin = true, _wq = true, _dclock = true, _lsk = true, _vbadges = true, _pearl = true, _chatclose = true,
 }
 local ALLOW_C = {
     MW_cb = true, ab = true, ab1 = true, ab2 = true, bl = true, bm = true,
@@ -300,6 +302,14 @@ local function collect(opts)
                 local s = stack[si]
                 local sn = tostring(s and s.name or ""):lower()
                 if s and sn:find("chat", 1, true) then
+                -- Keyed buttons (ThePlayer._name) living on this chat screen keep their plain key
+                for key, value in pairs(P or {}) do
+                    if type(key) == "string" and key:sub(1, 1) == "_" and allowedLabel(key) and isWidget(value) then
+                        local p, n = value, 0
+                        while p and p ~= s and n < 24 do p, n = p.parent, n + 1 end
+                        if p == s then add(key, value, true) end
+                    end
+                end
                 -- Fig toggle stored on the screen instance
                 if s.MW_bb and isWidget(s.MW_bb) then
                     PRETTY["Chat.Fig"] = "Fig Tree Toggle"
