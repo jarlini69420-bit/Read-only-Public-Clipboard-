@@ -1557,6 +1557,42 @@
     ]
   },
   {
+    "id": "clip-mycxkyb5-0ay2h",
+    "number": "44",
+    "label": "BUFF TIMERS (BETA)",
+    "description": "Buff icons with countdowns (needs server admin). Placer key: _bufftm",
+    "parts": [
+      {
+        "id": "part-mycxkyb5-f1jcv",
+        "label": "Catch the buff list coming back from the server",
+        "mode": "local",
+        "text": "local P=ThePlayer local u=P.components.plantregistryupdater if u and not u._mw_bt then u._mw_bt=true local base=u.LearnPlantStage u.LearnPlantStage=function(s,plant,stage,...) if plant==[[MW_BUFFS]] then local f=rawget(_G,[[MW_BT_Recv]]) if f then f(stage) end return end return base(s,plant,stage,...) end end --M",
+        "placer": false
+      },
+      {
+        "id": "part-mycxkyb5-ri57h",
+        "label": "Server side: read active buffs",
+        "mode": "local",
+        "text": "rawset(_G,[[MW_BT_CODE]],[==[rawset(_G,\"MW_BT_q\",function() local p=ConsoleCommandPlayer() or ThePlayer if not p then return end local function send(t) SendRPCToClient(CLIENT_RPC.LearnPlantStage,p.userid,\"MW_BUFFS\",t) end local ok,err=pcall(function() if not p.MW_bt_hook then p.MW_bt_hook=true p:ListenForEvent(\"oneat\",function(i,d) local f=d and d.food local e=f and f.components and f.components.edible if e and (e.temperaturedelta or 0)~=0 and (e.temperatureduration or 0)~=0 then i.MW_bt_food=f.prefab end end) end local out={} local function add(k,id,t) if t and t>0 then out[#out+1]=k..\",\"..id..\",\"..math.ceil(t) end end local function left(e) local tm=e.components.timer if e.prefab==\"ipecacsyrup_buff\" and tm then return (tm:GetTimeLeft(\"pooptick\") or 0)+math.max((e._tick_count or 1)-1,0)*TUNING.IPECAC_TICK_TIME end local best if tm then for n in pairs(tm.timers) do local t=tm:GetTimeLeft(n) if t and (not best or t>best) then best=t end end end if best then return best end local tk=e.task or e.bufftask if tk then local t=GetTaskRemaining(tk) if t>0 then return t end end for t in pairs(e.pendingtasks or {}) do if not t.period then local r=GetTaskRemaining(t) if not best or r>best then best=r end end end return best end local function scan(who,k) local db=who and who.components and who.components.debuffable if not db then return end for _,d in pairs(db.debuffs) do local e=d.inst if e and e:IsValid() then add(k,e.prefab,left(e)) end end end scan(p,\"p\") local gb=p.components.ghostlybond scan(gb and gb.ghost,\"a\") local tc=p.components.temperature if tc and tc.bellytemperaturedelta and tc.bellytime then add(tc.bellytemperaturedelta>0 and \"h\" or \"c\",p.MW_bt_food or \"none\",tc.bellytime-GetTime()) end local w=p.wormlight local sp=w and w:IsValid() and w.components.spell if sp then add(\"w\",w.prefab,sp.duration-sp.lifetime) end send(table.concat(out,\";\")) end) if not ok then send(\"ERR:\"..tostring(err)) end end)]==]) --M",
+        "placer": false
+      },
+      {
+        "id": "part-mycxkyb5-sqxbk",
+        "label": "Show the buff icons and timers",
+        "mode": "local",
+        "text": "local Widget,Image,Text=require([[widgets/widget]]),require([[widgets/image]]),require([[widgets/text]]) local P=ThePlayer local C=P.HUD and P.HUD.controls if not C then return end local old=rawget(_G,[[MW_BT]]) if old then if old.task then old.task:Cancel() end if old.tick then old.tick:Cancel() end if old.root and old.root.inst:IsValid() then old.root:Kill() end end local S={cur={},sig=[[]],last=0,sent=-99} rawset(_G,[[MW_BT]],S) local ITEM={buff_attack=[[spice_chili]],buff_playerabsorption=[[spice_garlic]],buff_workeffectiveness=[[spice_sugar]],buff_electricattack=[[voltgoatjelly]],buff_moistureimmunity=[[frogfishbowl]],buff_sleepresistance=[[shroomcake]],healthregenbuff=[[jellybean]],sweettea_buff=[[sweettea]],firenettle_toxin=[[firenettles]],mitegland_debuff=[[mitegland]],ipecacsyrup_buff=[[ipecacsyrup]],nightvision_buff=[[ancientfruit_nightvision]],tillweedsalve_buff=[[tillweedsalve]],compostheal_buff=[[compostwrap]],healingsalve_acidbuff=[[healingsalve_acid]],healingsalve_fumarolebuff=[[healingsalve_fumarole]],merm_healthregenbuff=[[mosquitomermsalve]],buff_firefrenzy=[[willow_ember]],wormlight_light=[[wormlight]],wormlight_light_lesser=[[wormlight_lesser]],wormlight_light_greater=[[glowberrymousse]]} local OVER={hermitcrabtea_moon_tree_blossom_buff=[[nightmarefuel]],hermitcrabtea_wintersfeast_buff=[[ice]]} local function look(k,id) if k==[[h]] or k==[[c]] then if id==[[none]] then return k==[[h]] and [[dragonchilisalad]] or [[gazpacho]] end local base,spice=id:match([[^(.-)_(spice_%a+)$]]) if base then return base,spice..[[_over]] end return id end local item=ITEM[id] or id:match([[^(hermitcrabtea_.+)_buff$]]) or id:match([[^(ghostlyelixir_.+)_buff$]]) return item end local root=(C.topleft_root or C.top_root or C):AddChild(Widget([[mwbufftimers]])) S.root=root local o=(rawget(_G,[[MW_BP_POS]]) or {})._bufftm root:SetPosition(o and o.x or 220,o and o.y or -60) local m=(rawget(_G,[[MW_BP_SCALE]]) or {})._bufftm root.MW_bs=1 if m then root.MW_mult=m root:SetScale(m,m,m) end P._bufftm=root local function pic(name,x,y,size,alpha) local ok,im=pcall(function() local tex=name..[[.tex]] return Image(GetInventoryItemAtlas(tex),tex) end) if not ok then return end im=root:AddChild(im) im:SetPosition(x,y) im:ScaleToSize(size,size) im:SetTint(1,1,1,alpha or 1) im:SetClickable(false) return im end local function bar(x,y,w,h) local b=root:AddChild(Image([[images/global.xml]],[[square.tex]])) b:SetPosition(x,y) b:ScaleToSize(w,h) b:SetTint(0,0,0,1) b:SetClickable(false) end local function fmt(t) t=math.max(0,math.ceil(t)) return string.format([[%02d:%02d]],math.floor(t/60),t%60) end local function placing() local s=TheFrontEnd:GetActiveScreen() return s and tostring(s.name):lower()==[[mwbuttonplacer]] end local function draw() if not root.inst:IsValid() then return end local now=GetTime() local keys={} for key,b in pairs(S.cur) do if b.ends>now then keys[#keys+1]=key else S.cur[key]=nil end end table.sort(keys) local vert=rawget(_G,[[MW_BT_VERT]]) local ph=#keys==0 and placing() local sig=(vert and [[v]] or [[h]])..(ph and [[?]] or [[]])..table.concat(keys,[[|]]) if sig~=S.sig then S.sig=sig root:KillAllChildren() S.text={} local hit=root:AddChild(Image([[images/global.xml]],[[square.tex]])) hit:ScaleToSize(56,56) hit:SetTint(0,0,0,ph and .5 or 0) hit:SetClickable(false) if ph then local t=root:AddChild(Text(CHATFONT,20,[[BUFFS]])) t:SetClickable(false) end for n,key in ipairs(keys) do local b=S.cur[key] local x,y=vert and 0 or (n-1)*64,vert and -(n-1)*86 or 0 local item,over=look(b.k,b.id) pic(item,x,y,50) if over then pic(over,x,y,50) end if OVER[b.id] then pic(OVER[b.id],x,y+12,40,.5) end if b.k==[[a]] then pic([[abigail_flower]],x+18,y+18,24) end bar(x,y+27,58,3) bar(x,y-27,58,3) bar(x-27,y,3,58) bar(x+27,y,3,58) local t=root:AddChild(Text(NUMBERFONT,26,[[]])) t:SetPosition(x,y-42) t:SetClickable(false) S.text[key]=t end end for key,t in pairs(S.text or {}) do local b=S.cur[key] if b then t:SetString(fmt(b.ends-now)) end end end rawset(_G,[[MW_BT_Recv]],function(data) if P~=ThePlayer then return end S.last=GetTime() if data:sub(1,4)==[[ERR:]] then if not S.err then S.err=true Networking_SystemMessage([[buff timers: ]]..data) end return end local cur={} for k,id,t in data:gmatch([[(%a),([%w_]+),(%d+)]]) do if k==[[h]] or k==[[c]] or look(k,id) then cur[k..id]={k=k,id=id,ends=GetTime()+tonumber(t)} end end S.cur=cur draw() end) local function ask() if P~=ThePlayer then return end local code=rawget(_G,[[MW_BT_CODE]]) if not code then return end local now=GetTime() if TheWorld.ismastersim then if not S.done or not rawget(_G,[[MW_BT_q]]) then S.done=true loadstring(code)() end rawget(_G,[[MW_BT_q]])() return end if not TheNet:GetIsServerAdmin() then if not S.warn then S.warn=true P.components.talker:Say([[buff timers need server admin]],3) end return end if (not S.done or now-S.last>6) and now-S.sent>6 then S.done=true S.sent=now TheNet:SendRemoteExecute(code,0,0) end TheNet:SendRemoteExecute([[local f=rawget(_G,\"MW_BT_q\") if f then f() end]],0,0) end S.task=P:DoPeriodicTask(2,ask,.5) S.tick=P:DoPeriodicTask(.25,draw) --M",
+        "placer": false
+      },
+      {
+        "id": "part-mycxkyb5-fi5pz",
+        "label": "Optional vertical column",
+        "mode": "local",
+        "text": "rawset(_G,[[MW_BT_VERT]],true) --M",
+        "placer": false
+      }
+    ]
+  },
+  {
     "id": "clip-35",
     "number": "M1",
     "label": "WURT TP ALL STRANDED MERMS BACK TO THEIR HOMES",
