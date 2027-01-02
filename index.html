@@ -1126,5 +1126,51 @@ html::-webkit-scrollbar{display:none!important;width:0!important;height:0!import
   setTimeout(function(){update(false);},300);
 })();
 </script>
+<style id="setup-css">
+#setup-pop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}
+#setup-pop[hidden]{display:none}
+#setup-pop .box{width:100%;max-width:420px;max-height:100%;overflow:auto;background:var(--bg);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:12px;padding:18px}
+#setup-pop h2{font-size:17px;margin:0 0 10px}
+#setup-pop ol{margin:0 0 14px;padding-left:20px;line-height:1.7}
+#setup-pop button{font:inherit;width:100%;padding:11px;margin-bottom:10px;border-radius:var(--radius);border:1px solid var(--border-strong);background:transparent;color:inherit;cursor:pointer}
+#setup-pop #setup-copy{color:var(--text-accent);font-weight:600}
+#setup-pop label{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--text-secondary);cursor:pointer}
+#toast{z-index:110}
+</style>
+<div id="setup-pop" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+  <div class="box">
+    <h2 id="setup-title">First time setup</h2>
+    <ol>
+      <li>Copy command <b>0.1</b> (button below).</li>
+      <li>In game, <b>double tap the day clock</b> to open the console.</li>
+      <li>Tap <b>Paste</b>.</li>
+      <li>Tap <b>Remote</b> so it changes to <b>Local</b>.</li>
+      <li>Tap <b>Run</b>.</li>
+    </ol>
+    <button type="button" id="setup-copy">Copy command 0.1</button>
+    <label><input type="checkbox" id="setup-hide"> Don’t show again</label>
+    <button type="button" id="setup-close">Close</button>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY = 'hideSetupGuide';
+  const pop = document.getElementById('setup-pop');
+  let hidden = false;
+  try { hidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  pop.hidden = hidden;
+  document.getElementById('setup-copy').onclick = () => {
+    const card = clips.find(c => String(c.number) === '0');
+    if (!card) return showToast('Still loading, try again');
+    executeCopy(card.parts[0].text);
+  };
+  document.getElementById('setup-close').onclick = () => {
+    if (document.getElementById('setup-hide').checked) {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    }
+    pop.hidden = true;
+  };
+})();
+</script>
 </body>
 </html>
