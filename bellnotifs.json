@@ -563,5 +563,10 @@
     "id": "mycy3nos1ybk",
     "text": "Beta (44) Buff timers, polling fix",
     "ts": 1798805081260
+  },
+  {
+    "id": "mydmun2xndk7",
+    "text": "Beta (28) Expanded supported effects. Tap Run to open a window for listed effects. If tapping a button in the window causes a crash, report it in comment section or discord: which button, what it's label before and after tap crash.",
+    "ts": 1798846650969
   }
 ]
